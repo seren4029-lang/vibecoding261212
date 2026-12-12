@@ -40,5 +40,61 @@
       <div id="gb-list"><!-- 글과 도비의 답글이 여기에 들어간다 --></div>
     </section>
   </main>
+  <script src="js/common.js"></script>
+  <script>
+    (function () {
+      var h = HH.h, api = HH.api;
+      var form = document.getElementById('guestbook-form');
+      var status = document.getElementById('gb-status');
+      var list = document.getElementById('gb-list');
+      var button = form.querySelector('button[type="submit"]');
+
+      function card(item) {
+        return h('article', { 'data-id': item.id },
+          h('h3', {}, item.name),
+          h('time', { datetime: item.created_at }, HH.fmtTime(item.created_at)),
+          h('p', { style: 'white-space: pre-wrap' }, item.message),
+          item.reply
+            ? h('div', { class: 'reply' }, h('strong', {}, '도비'), h('p', { style: 'white-space: pre-wrap' }, item.reply))
+            : h('p', { class: 'reply-empty' }, '아직 도비의 답글이 없어요.')
+        );
+      }
+
+      function render(items) {
+        list.replaceChildren.apply(list, items.length
+          ? items.map(card)
+          : [h('p', {}, '아직 남겨진 글이 없어요. 첫 글을 남겨 보세요.')]);
+      }
+
+      function load() {
+        return api('api/guestbook.php').then(function (d) { render(d.items); }, function (e) {
+          list.replaceChildren(h('p', { role: 'alert' }, e.message));
+        });
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        button.disabled = true;
+        status.textContent = '도비가 답장을 쓰고 있어요…';
+        api('api/guestbook.php', {
+          name: form.elements.name.value,
+          message: form.elements.message.value,
+          website: form.elements.website.value
+        }).then(function (d) {
+          form.elements.message.value = '';
+          status.textContent = d.reply_failed
+            ? '글은 남겼어요. 도비의 답장은 아직 도착하지 않았어요.'
+            : '도비가 답장을 남겼어요.';
+          return load();
+        }).catch(function (e) {
+          status.textContent = e.message;
+        }).then(function () {
+          button.disabled = false;
+        });
+      });
+
+      load();
+    })();
+  </script>
 </body>
 </html>

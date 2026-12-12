@@ -22,8 +22,6 @@
       <div id="house-list"></div>
 
       <form id="reserve-form" autocomplete="off">
-        <input type="hidden" name="room" id="rv-room">
-
         <!-- 2. 일정·인원 -->
         <label for="rv-checkin">체크인</label>
         <input id="rv-checkin" name="check_in" type="date" required>
@@ -67,5 +65,137 @@
       <div id="lk-result"><!-- 조회된 예약과 취소 버튼 --></div>
     </section>
   </main>
+  <script src="js/common.js"></script>
+  <script>
+    (function () {
+      var h = HH.h, api = HH.api;
+      var meta = null;
+      var form = document.getElementById('reserve-form');
+      var houseList = document.getElementById('house-list');
+      var statusEl = document.getElementById('rv-status');
+      var done = document.getElementById('rv-done');
+      var lookupForm = document.getElementById('lookup-form');
+      var lkStatus = document.getElementById('lk-status');
+      var lkResult = document.getElementById('lk-result');
+      var checkin = form.elements.check_in, checkout = form.elements.check_out, guests = form.elements.guests;
+      var lastLookup = null; // {code, phone} — 취소할 때 다시 보낸다
+
+      function selectedHouse() {
+        var name = form.elements.room.value;
+        return meta && meta.houses.filter(function (x) { return x.name === name; })[0];
+      }
+
+      function renderHouses() {
+        houseList.replaceChildren.apply(houseList, meta.houses.map(function (house, i) {
+          return h('label', { class: 'house' },
+            h('input', { type: 'radio', name: 'room', value: house.name, required: true, checked: i === 0 }),
+            h('img', { src: house.image, alt: house.name + ' 기숙사', width: 240, loading: 'lazy' }),
+            h('span', {}, house.name + ' (최대 ' + house.max_guests + '명)')
+          );
+        }));
+        // 라디오 칸들은 reserve-form 밖에 있으므로 form 속성으로 이어 준다.
+        houseList.querySelectorAll('input').forEach(function (r) { r.setAttribute('form', 'reserve-form'); });
+        houseList.addEventListener('change', syncGuests);
+        syncGuests();
+      }
+
+      function syncGuests() {
+        var house = selectedHouse();
+        if (!house) return;
+        guests.max = house.max_guests;
+        if (Number(guests.value) > house.max_guests) guests.value = house.max_guests;
+      }
+
+      function setupDates() {
+        checkin.min = meta.today;
+        checkout.min = HH.addDays(meta.today, meta.min_nights);
+        checkin.addEventListener('change', function () {
+          if (!checkin.value) return;
+          checkout.min = HH.addDays(checkin.value, meta.min_nights);
+          checkout.max = HH.addDays(checkin.value, meta.max_nights);
+          if (checkout.value && (checkout.value < checkout.min || checkout.value > checkout.max)) checkout.value = '';
+        });
+      }
+
+      function summary(r) {
+        return h('dl', {},
+          h('dt', {}, '숙소'), h('dd', {}, r.room),
+          h('dt', {}, '기간'), h('dd', {}, r.check_in + ' ~ ' + r.check_out + ' (체크인 ' + meta.check_in + ', 체크아웃 ' + meta.check_out + ')'),
+          h('dt', {}, '인원'), h('dd', {}, r.guests + '명'),
+          h('dt', {}, '예약자'), h('dd', {}, r.name + ' · ' + r.phone),
+          r.note ? [h('dt', {}, '요청사항'), h('dd', { style: 'white-space: pre-wrap' }, r.note)] : null,
+          h('dt', {}, '상태'), h('dd', {}, r.status)
+        );
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        statusEl.textContent = '예약을 접수하는 중이에요…';
+        api('api/reservations.php', {
+          action: 'create',
+          room: form.elements.room.value,
+          check_in: checkin.value,
+          check_out: checkout.value,
+          guests: Number(guests.value),
+          name: form.elements.name.value,
+          phone: form.elements.phone.value,
+          note: form.elements.note.value
+        }).then(function (d) {
+          var r = d.reservation;
+          statusEl.textContent = '';
+          done.hidden = false;
+          done.replaceChildren(
+            h('h3', {}, '예약이 접수되었어요'),
+            h('p', {}, '예약번호  ', h('strong', { id: 'rv-code' }, r.code)),
+            h('p', {}, '예약번호와 연락처가 있어야 예약을 확인하거나 취소할 수 있어요. 꼭 적어 두세요.'),
+            summary(r)
+          );
+          done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          form.reset();
+          syncGuests();
+        }).catch(function (e) {
+          statusEl.textContent = e.message;
+        }).then(function () { btn.disabled = false; });
+      });
+
+      function showReservation(r) {
+        var parts = [h('h3', {}, '예약 ' + r.code), summary(r)];
+        if (r.cancellable) {
+          parts.push(h('button', { type: 'button', onclick: cancel }, '예약 취소'));
+        } else if (r.status !== '취소') {
+          parts.push(h('p', {}, '체크인일이 지난 예약은 취소할 수 없어요.'));
+        }
+        lkResult.replaceChildren.apply(lkResult, parts);
+      }
+
+      lookupForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        lastLookup = { code: lookupForm.elements.code.value, phone: lookupForm.elements.phone.value };
+        lkStatus.textContent = '찾는 중이에요…';
+        lkResult.replaceChildren();
+        api('api/reservations.php', { action: 'lookup', code: lastLookup.code, phone: lastLookup.phone })
+          .then(function (d) { lkStatus.textContent = ''; showReservation(d.reservation); })
+          .catch(function (e) { lkStatus.textContent = e.message; });
+      });
+
+      function cancel(ev) {
+        if (!lastLookup || !window.confirm('이 예약을 취소할까요? 취소하면 되돌릴 수 없어요.')) return;
+        ev.target.disabled = true;
+        api('api/reservations.php', { action: 'cancel', code: lastLookup.code, phone: lastLookup.phone })
+          .then(function (d) { lkStatus.textContent = '예약을 취소했어요.'; showReservation(d.reservation); })
+          .catch(function (e) { lkStatus.textContent = e.message; ev.target.disabled = false; });
+      }
+
+      api('api/reservations.php').then(function (d) {
+        meta = d;
+        renderHouses();
+        setupDates();
+      }).catch(function (e) {
+        statusEl.textContent = e.message;
+      });
+    })();
+  </script>
 </body>
 </html>

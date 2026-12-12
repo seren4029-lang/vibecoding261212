@@ -4,17 +4,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Pre-implementation. The repo currently holds only `PRD.md` (Korean, the source of truth for scope), `images/` (web-ready assets), and `.gitignore`. No code, build system, linter, or tests exist yet, so there are no build/test commands to record. Update this file once the first code lands.
+Steps 1–2 of `STEPS.md` (skeleton, features) are done; step 3 (design) and 4 (review/deploy) are not. Pages are still unstyled. `PRD.md` (Korean) is the source of truth for scope; `NOTES.md` records decisions made beyond the PRD, what was verified, and what was not (real OpenRouter calls and the Cafe24 environment have never been tried).
 
-The product is a feature add-on for the "호그와트 호텔" site: a guestbook with AI replies, lodging reservations without accounts, and a single-admin screen. Read `PRD.md` before building anything; it defines the data model, limits, and acceptance criteria.
+The product is a feature add-on for the "호그와트 호텔" site: guestbook with AI replies, account-free lodging reservations, single-admin screen. The existing hotel main page is not in this repo.
 
-## Planned architecture (from PRD.md)
+## Commands
 
-- Static HTML + vanilla JS pages (`guestbook.html`, `reserve.html`, `admin.html`) call PHP JSON endpoints in `api/` via `fetch`. Exactly three PHP files are planned: `guestbook.php`, `reservations.php`, `admin.php`.
-- PostgreSQL with three tables: `guestbook`, `reservations`, `settings` (key/value, holds the chosen AI model and the 도비 system prompt). Tables are meant to be auto-created on first request so deployment needs no manual SQL.
-- AI replies ("도비", a house-elf concierge) go through OpenRouter. Models are tried in order: `nvidia/nemotron-3-ultra-550b-a55b:free` (default, admin-changeable), then `google/gemma-4-31b-it:free`, then `google/gemma-4-26b-a4b-it:free`. If all fail, the guestbook post is still saved with no reply and the admin can regenerate it.
-- Four lodgings map 1:1 to house images: 그리핀도르, 레번클로, 슬리데린, 후플푸프. Reservations are keyed by a random reservation code plus phone number (no login); statuses are 접수 / 확정 / 취소.
-- Deployment target is Cafe24 AI Space; check its PHP version, `pdo_pgsql` availability, and how it sets environment variables before relying on them.
+No build, lint, or test suite. PHP 7.3+ and PostgreSQL with `pdo_pgsql`, `curl`, `mbstring` are required. To run locally, export the env vars listed below (a throwaway local Postgres is fine; tables are auto-created on first request) and serve the repo root:
+
+```bash
+php -S 127.0.0.1:8099 -t .
+```
+
+```bash
+for f in api/*.php; do php -l "$f"; done
+```
+
+Set `OPENROUTER_URL` to point AI calls at a local mock instead of openrouter.ai; without `OPENROUTER_API_KEY` the AI call fails fast and posts are saved with no reply. macOS Postgres needs `LC_ALL=en_US.UTF-8` to start.
+
+## Architecture
+
+- Static pages (`guestbook.html`, `reserve.html`, `admin.html`) each embed their own script and share `js/common.js` (`HH.h` DOM builder, `HH.api` fetch wrapper). User-supplied text must only ever go in via `textContent`/`h()`, never `innerHTML`.
+- `api/guestbook.php`, `api/reservations.php`, `api/admin.php` are JSON endpoints; all shared logic lives in `api/_common.php`: env access, PDO + `ensure_schema()` (auto-creates the three tables), house/room constants (`HOUSES`, counts and max guests are placeholder values), AI reply generation, reservation helpers.
+- AI replies: `generate_dobby_reply()` tries the admin-chosen model first, then the rest of `AI_MODELS`, within a 45s total budget. The guestbook row is inserted before the AI call so a failure never loses the post. Settings (`ai_model`, `dobby_prompt`) and admin login-failure counters live in the `settings` table.
+- Reservations: availability is checked by counting overlapping non-cancelled rows against the house's room count under a per-room `pg_advisory_xact_lock`. Guests identify a reservation by code + phone (digits only, stored normalized); lookup/cancel failures must stay indistinguishable.
+- Admin auth is a signed, HttpOnly cookie derived from `ADMIN_PASSWORD` (no server sessions). Admin POSTs must be `application/json`.
+- Deployment target is Cafe24 AI Space.
 
 ## Hard constraints
 

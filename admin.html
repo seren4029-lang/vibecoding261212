@@ -42,5 +42,169 @@
       </section>
     </div>
   </main>
+  <script src="js/common.js"></script>
+  <script>
+    (function () {
+      var h = HH.h, api = HH.api;
+      var ADMIN = 'api/admin.php';
+      var loginSection = document.getElementById('login');
+      var loginForm = document.getElementById('login-form');
+      var loginStatus = document.getElementById('ad-status');
+      var panel = document.getElementById('panel');
+      var gbList = document.getElementById('ad-gb-list');
+      var rvList = document.getElementById('ad-rv-list');
+      var setBox = document.getElementById('ad-set-form');
+      var rooms = [];
+      var filter = { status: '', room: '', from: '', to: '' };
+
+      function post(body) { return api(ADMIN, body); }
+
+      // 로그인이 풀렸으면(401) 로그인 화면으로 돌아간다.
+      function fail(e) {
+        if (e.status === 401) { showLogin('로그인이 만료되었어요. 다시 들어와 주세요.'); return; }
+        window.alert(e.message);
+      }
+
+      function showLogin(msg) {
+        panel.hidden = true;
+        loginSection.hidden = false;
+        loginStatus.textContent = msg || '';
+        loginForm.elements.password.value = '';
+      }
+
+      function showPanel() {
+        loginSection.hidden = true;
+        panel.hidden = false;
+        loadGuestbook(); loadReservations(); loadSettings();
+      }
+
+      // ---------- 방명록 ----------
+      function gbRow(it) {
+        var reply = h('textarea', { rows: 3, maxlength: 1000, 'aria-label': '도비 답글' }, it.reply || '');
+        var note = h('span', { role: 'status' });
+        return h('article', {},
+          h('h3', {}, '#' + it.id + ' ' + it.name),
+          h('time', { datetime: it.created_at }, HH.fmtTime(it.created_at)),
+          h('p', { style: 'white-space: pre-wrap' }, it.message),
+          h('label', {}, '도비 답글', it.reply_model ? ' (' + it.reply_model + ')' : ''),
+          reply,
+          h('div', {},
+            h('button', { type: 'button', onclick: function () {
+              post({ action: 'guestbook.update_reply', id: it.id, reply: reply.value })
+                .then(function () { note.textContent = '저장했어요.'; }).catch(fail);
+            } }, '답글 저장'),
+            h('button', { type: 'button', onclick: function (ev) {
+              ev.target.disabled = true; note.textContent = '도비가 다시 쓰는 중…';
+              post({ action: 'guestbook.regenerate', id: it.id })
+                .then(function (d) { reply.value = d.reply; note.textContent = '다시 만들었어요. (' + d.reply_model + ')'; })
+                .catch(function (e) { note.textContent = ''; fail(e); })
+                .then(function () { ev.target.disabled = false; });
+            } }, '답글 다시 생성'),
+            h('button', { type: 'button', onclick: function () {
+              if (!window.confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
+              post({ action: 'guestbook.delete', id: it.id }).then(loadGuestbook).catch(fail);
+            } }, '글 삭제'),
+            note
+          )
+        );
+      }
+
+      function loadGuestbook() {
+        api(ADMIN + '?resource=guestbook').then(function (d) {
+          gbList.replaceChildren.apply(gbList, d.items.length ? d.items.map(gbRow) : [h('p', {}, '글이 없어요.')]);
+        }).catch(fail);
+      }
+
+      // ---------- 예약 ----------
+      function select(name, options, value, label) {
+        return h('label', {}, label + ' ',
+          h('select', { name: name },
+            h('option', { value: '' }, '전체'),
+            options.map(function (o) { return h('option', { value: o, selected: o === value }, o); })));
+      }
+
+      function rvRow(r) {
+        var statusSel = h('select', { 'aria-label': '상태 변경' },
+          ['접수', '확정', '취소'].map(function (s) { return h('option', { value: s, selected: s === r.status }, s); }));
+        return h('tr', {},
+          h('td', {}, r.code),
+          h('td', {}, r.room),
+          h('td', {}, r.check_in + ' ~ ' + r.check_out),
+          h('td', {}, r.guests + '명'),
+          h('td', {}, r.name),
+          h('td', {}, r.phone),
+          h('td', { style: 'white-space: pre-wrap' }, r.note || ''),
+          h('td', {}, statusSel,
+            h('button', { type: 'button', onclick: function () {
+              post({ action: 'reservations.set_status', id: r.id, status: statusSel.value })
+                .then(loadReservations).catch(function (e) { fail(e); loadReservations(); });
+            } }, '적용')),
+          h('td', {}, h('button', { type: 'button', onclick: function () {
+            if (!window.confirm(r.code + ' 예약을 삭제할까요? 되돌릴 수 없어요.')) return;
+            post({ action: 'reservations.delete', id: r.id }).then(loadReservations).catch(fail);
+          } }, '삭제'))
+        );
+      }
+
+      function loadReservations() {
+        var qs = Object.keys(filter).filter(function (k) { return filter[k]; })
+          .map(function (k) { return k + '=' + encodeURIComponent(filter[k]); });
+        api(ADMIN + '?resource=reservations' + (qs.length ? '&' + qs.join('&') : '')).then(function (d) {
+          rooms = d.rooms;
+          var f = h('form', { onsubmit: function (ev) {
+            ev.preventDefault();
+            ['status', 'room', 'from', 'to'].forEach(function (k) { filter[k] = f.elements[k].value; });
+            loadReservations();
+          } },
+            select('status', ['접수', '확정', '취소'], filter.status, '상태'),
+            select('room', rooms, filter.room, '숙소'),
+            h('label', {}, '체크아웃 이후 ', h('input', { type: 'date', name: 'from', value: filter.from })),
+            h('label', {}, '체크인 이전 ', h('input', { type: 'date', name: 'to', value: filter.to })),
+            h('button', { type: 'submit' }, '조회'));
+          var table = d.items.length
+            ? h('table', {},
+                h('thead', {}, h('tr', {}, ['예약번호', '숙소', '기간', '인원', '예약자', '연락처', '요청사항', '상태', ''].map(function (t) { return h('th', { scope: 'col' }, t); }))),
+                h('tbody', {}, d.items.map(rvRow)))
+            : h('p', {}, '조건에 맞는 예약이 없어요.');
+          rvList.replaceChildren(f, table);
+        }).catch(fail);
+      }
+
+      // ---------- 설정 ----------
+      function loadSettings() {
+        api(ADMIN + '?resource=settings').then(function (d) {
+          var model = h('select', { name: 'ai_model' },
+            d.models.map(function (m, i) { return h('option', { value: m, selected: m === d.ai_model }, m + (i === 0 ? ' (기본)' : '')); }));
+          var prompt = h('textarea', { name: 'dobby_prompt', rows: 10, maxlength: 2000 }, d.dobby_prompt);
+          var note = h('span', { role: 'status' });
+          setBox.replaceChildren(h('form', { onsubmit: function (ev) {
+            ev.preventDefault();
+            post({ action: 'settings.save', ai_model: model.value, dobby_prompt: prompt.value })
+              .then(function () { note.textContent = '저장했어요.'; }).catch(fail);
+          } },
+            h('label', {}, '도비가 쓸 AI 모델 ', model),
+            h('p', {}, '선택한 모델이 실패하면 나머지 모델을 순서대로 시도해요.'),
+            h('label', {}, '도비 말투 프롬프트'), prompt,
+            h('button', { type: 'submit' }, '설정 저장'),
+            h('button', { type: 'button', onclick: function () { prompt.value = d.default_prompt; } }, '기본 프롬프트로 되돌리기'),
+            note));
+        }).catch(fail);
+      }
+
+      loginForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        loginStatus.textContent = '확인하는 중이에요…';
+        post({ action: 'login', password: loginForm.elements.password.value })
+          .then(showPanel)
+          .catch(function (e) { loginStatus.textContent = e.message; });
+      });
+
+      document.getElementById('logout').addEventListener('click', function () {
+        post({ action: 'logout' }).then(function () { showLogin('로그아웃했어요.'); }).catch(fail);
+      });
+
+      api(ADMIN).then(function (d) { if (d.logged_in) showPanel(); }).catch(function (e) { loginStatus.textContent = e.message; });
+    })();
+  </script>
 </body>
 </html>
