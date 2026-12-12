@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자 · 호그와트 호텔</title>
+</head>
+<body>
+  <header>
+    <h1>호그와트 호텔 관리자</h1>
+  </header>
+
+  <main>
+    <section id="login" aria-labelledby="login-title">
+      <h2 id="login-title">로그인</h2>
+      <form id="login-form">
+        <label for="ad-password">관리자 비밀번호</label>
+        <input id="ad-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">들어가기</button>
+        <p id="ad-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- 로그인 뒤에만 보인다 -->
+    <div id="panel" hidden>
+      <button type="button" id="logout">로그아웃</button>
+
+      <section id="ad-guestbook" aria-labelledby="ad-gb-title">
+        <h2 id="ad-gb-title">방명록 관리</h2>
+        <div id="ad-gb-list"></div>
+      </section>
+
+      <section id="ad-reservations" aria-labelledby="ad-rv-title">
+        <h2 id="ad-rv-title">예약 관리</h2>
+        <div id="ad-rv-list"></div>
+      </section>
+
+      <section id="ad-settings" aria-labelledby="ad-set-title">
+        <h2 id="ad-set-title">설정</h2>
+        <div id="ad-set-form"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

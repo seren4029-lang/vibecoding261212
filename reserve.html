@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>숙소 예약 · 호그와트 호텔</title>
+</head>
+<body>
+  <header>
+    <h1>호그와트 호텔</h1>
+    <nav aria-label="주요 메뉴">
+      <a href="guestbook.html">방명록</a>
+      <a href="reserve.html" aria-current="page">숙소 예약</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="book" aria-labelledby="book-title">
+      <h2 id="book-title">숙소 예약</h2>
+
+      <!-- 1. 숙소 선택: 카드 4장이 여기에 들어간다 (그리핀도르 · 레번클로 · 슬리데린 · 후플푸프) -->
+      <div id="house-list"></div>
+
+      <form id="reserve-form" autocomplete="off">
+        <input type="hidden" name="room" id="rv-room">
+
+        <!-- 2. 일정·인원 -->
+        <label for="rv-checkin">체크인</label>
+        <input id="rv-checkin" name="check_in" type="date" required>
+
+        <label for="rv-checkout">체크아웃</label>
+        <input id="rv-checkout" name="check_out" type="date" required>
+
+        <label for="rv-guests">인원</label>
+        <input id="rv-guests" name="guests" type="number" min="1" value="1" required>
+
+        <!-- 3. 예약자 정보 -->
+        <label for="rv-name">예약자 이름</label>
+        <input id="rv-name" name="name" type="text" maxlength="30" required>
+
+        <label for="rv-phone">연락처</label>
+        <input id="rv-phone" name="phone" type="tel" maxlength="20" required>
+
+        <label for="rv-note">요청사항 (선택)</label>
+        <textarea id="rv-note" name="note" rows="3" maxlength="300"></textarea>
+
+        <button type="submit">예약 접수</button>
+        <p id="rv-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- 4. 접수 완료: 예약번호가 여기에 표시된다 -->
+      <div id="rv-done" hidden></div>
+    </section>
+
+    <section id="lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">예약 확인 · 취소</h2>
+      <form id="lookup-form" autocomplete="off">
+        <label for="lk-code">예약번호</label>
+        <input id="lk-code" name="code" type="text" maxlength="12" required>
+
+        <label for="lk-phone">연락처</label>
+        <input id="lk-phone" name="phone" type="tel" maxlength="20" required>
+
+        <button type="submit">조회</button>
+        <p id="lk-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="lk-result"><!-- 조회된 예약과 취소 버튼 --></div>
+    </section>
+  </main>
+</body>
+</html>

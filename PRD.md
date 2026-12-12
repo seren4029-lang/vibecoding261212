@@ -138,6 +138,7 @@ api/
 | message | text | 본문 (최대 500자) |
 | reply | text, null | 도비의 답글 |
 | reply_model | varchar, null | 답글을 만든 모델 |
+| ip_hash | varchar(64), null | 작성자 IP의 해시 (분당 작성 제한용. IP 원문은 저장하지 않음) |
 | created_at | timestamptz | 작성 시각 |
 | replied_at | timestamptz, null | 답글 시각 |
 

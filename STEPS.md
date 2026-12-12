@@ -8,15 +8,17 @@
 
 화면과 서버가 서로 연결될 수 있는 최소한의 틀을 만든다. 꾸미기와 세부 기능은 하지 않는다.
 
-- [ ] PRD 6.4 미정 항목 결정: 기숙사별 객실 수 · 최대 인원 · 1박 요금 표시 여부 · 소개 문구, 체크인·체크아웃 시각, 숙박일 제한
-- [ ] Cafe24 AI Space 확인: PHP 버전, `pdo_pgsql` 확장, 환경변수 설정 방식
-- [ ] 파일 생성: `guestbook.html` · `reserve.html` · `admin.html`, `api/guestbook.php` · `api/reservations.php` · `api/admin.php`
-- [ ] HTML 3개: 제목, 빈 입력 폼, 목록 영역만 있는 최소 마크업. 서로 이동하는 링크
-- [ ] PHP 3개: 환경변수 읽기, PostgreSQL 접속, JSON 응답 형식 통일, 오류 처리 틀
-- [ ] DB 표 `guestbook` · `reservations` · `settings`를 첫 요청에 자동 생성
-- [ ] `.env.example` 추가 (이름만, 값 없음)
+- [x] PRD 6.4 미정 항목: 임시 기본값으로 정함 (`NOTES.md` 참고). 소개 문구는 3단계에서 채움. 확정되면 `api/_common.php` 상단만 수정
+- [ ] Cafe24 AI Space 확인: PHP 버전, `pdo_pgsql` 확장, 환경변수 설정 방식 — **미확인**, 직접 콘솔 확인 필요
+- [x] 파일 생성: `guestbook.html` · `reserve.html` · `admin.html`, `api/guestbook.php` · `api/reservations.php` · `api/admin.php`
+- [x] HTML 3개: 제목, 빈 입력 폼, 목록 영역만 있는 최소 마크업. 서로 이동하는 링크
+- [x] PHP 3개: 환경변수 읽기, PostgreSQL 접속, JSON 응답 형식 통일, 오류 처리 틀
+- [x] DB 표 `guestbook` · `reservations` · `settings`를 첫 요청에 자동 생성
+- [x] `.env.example` 추가 (이름만, 값 없음)
 
 **완료 기준**: 각 HTML이 열리고, 각 API가 JSON으로 응답하며, DB 접속과 표 생성이 된다.
+
+**상태**: 파일·코드는 작성됨. PHP·DB 실행 검증과 Cafe24 확인은 아직 못 했다 (`NOTES.md`).
 
 ## 2단계. 기능
 
