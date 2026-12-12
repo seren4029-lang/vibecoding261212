@@ -78,7 +78,7 @@ a { color: var(--gold); }
 .hero {
   background:
     linear-gradient(180deg, rgba(15, 13, 11, 0.5) 0%, rgba(15, 13, 11, 0.9) 100%),
-    url('../images/1.jpg') center 35% / cover no-repeat;
+    url('../images/hero.jpg') center 35% / cover no-repeat;
   border-bottom: 1px solid var(--line);
 }
 .hero .container { padding-top: 44px; padding-bottom: 40px; }

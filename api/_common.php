@@ -14,22 +14,22 @@ ini_set('display_errors', '0');
 // accent는 화면에서 숙소 카드의 테두리 색으로만 쓴다.
 const HOUSES = [
     '그리핀도르' => [
-        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/gryffindor.jpg', 'accent' => '#d0414b',
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/gryffindor.jpg', 'image_small' => 'images/gryffindor-800.jpg', 'accent' => '#d0414b',
         'motto' => '용기의 방',
         'desc'  => '붉은 벨벳 캐노피 침대와 석조 벽난로, 사자 문장 태피스트리가 있는 방이에요. 따뜻하고 활기찬 분위기를 좋아하는 분께 어울려요.',
     ],
     '레번클로' => [
-        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/ravenclaw.jpg', 'accent' => '#5f86d8',
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/ravenclaw.jpg', 'image_small' => 'images/ravenclaw-800.jpg', 'accent' => '#5f86d8',
         'motto' => '지혜의 방',
         'desc'  => '별자리가 그려진 아치형 천장과 푸른 캐노피 침대, 망원경이 놓인 창가가 있는 방이에요. 책을 읽거나 별을 보며 조용히 쉬고 싶은 분께 좋아요.',
     ],
     '슬리데린' => [
-        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/slytherin.jpg', 'accent' => '#3fae78',
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/slytherin.jpg', 'image_small' => 'images/slytherin-800.jpg', 'accent' => '#3fae78',
         'motto' => '야망의 방',
         'desc'  => '돌벽과 초록 벨벳 캐노피 침대, 은은한 초록빛 창이 있는 서늘하고 차분한 방이에요. 가죽 안락의자와 벽난로가 있어요.',
     ],
     '후플푸프' => [
-        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/hufflepuff.jpg', 'accent' => '#e3b53a',
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/hufflepuff.jpg', 'image_small' => 'images/hufflepuff-800.jpg', 'accent' => '#e3b53a',
         'motto' => '다정함의 방',
         'desc'  => '나무 들보 천장과 노란 퀼트 이불을 덮은 아늑한 침대 칸, 창가의 화분이 있는 포근한 방이에요. 차 한 잔 하며 쉬기 좋아요.',
     ],
@@ -39,8 +39,10 @@ const CHECK_OUT_TIME = '11:00';
 const MIN_NIGHTS     = 1;
 const MAX_NIGHTS     = 7;
 
+const MAX_BODY_BYTES = 65536;
 const RESERVATION_STATUSES = ['접수', '확정', '취소'];
 const RESERVATION_CODE_LENGTH = 10;
+const RESERVATION_RATE_LIMIT = 5;   // 같은 IP에서 1시간에 접수할 수 있는 예약 수
 const MAX_ACTIVE_PER_PHONE    = 3;   // 같은 연락처로 동시에 가질 수 있는 유효 예약 수 (가짜 예약으로 방을 막는 것 방지)
 
 // ---------- 방명록 · AI 설정 ----------
@@ -107,9 +109,13 @@ function install_error_handlers(): void
 
 function read_json_body(): array
 {
-    $raw = file_get_contents('php://input');
+    // 아주 큰 본문은 끝까지 읽지 않는다. (정상 요청은 수 KB 이하)
+    $raw = file_get_contents('php://input', false, null, 0, MAX_BODY_BYTES + 1);
     if ($raw === false || trim($raw) === '') {
         return [];
+    }
+    if (strlen($raw) > MAX_BODY_BYTES) {
+        json_error('요청이 너무 커요.', 413);
     }
     $data = json_decode($raw, true);
     if (!is_array($data)) {
@@ -185,9 +191,13 @@ CREATE TABLE IF NOT EXISTS reservations (
     status       VARCHAR(10) NOT NULL DEFAULT '접수' CHECK (status IN ('접수', '확정', '취소')),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     cancelled_at TIMESTAMPTZ,
+    ip_hash      VARCHAR(64),
     CHECK (check_out > check_in)
 );
 CREATE INDEX IF NOT EXISTS reservations_room_dates_idx ON reservations (room, check_in, check_out);
+ALTER TABLE reservations ADD COLUMN IF NOT EXISTS ip_hash VARCHAR(64);
+ALTER TABLE guestbook ADD COLUMN IF NOT EXISTS ip_hash VARCHAR(64);
+CREATE INDEX IF NOT EXISTS reservations_ip_idx ON reservations (ip_hash, created_at);
 
 CREATE TABLE IF NOT EXISTS settings (
     key        VARCHAR(50) PRIMARY KEY,
@@ -286,22 +296,28 @@ function dobby_prompt(): string
 }
 
 // OpenRouter에 한 번 물어본다. 실패하면 null.
-function openrouter_chat(string $model, string $system, string $user, int $timeout): ?string
+// 세 모델 모두 "생각하는" 모델이라 생각에 토큰을 다 써 버리면 답이 비어 올 수 있다. 그래서 생각은 짧게(effort=low) 요청하고,
+// 서버가 그 옵션을 받아들이지 않으면(HTTP 400) 옵션 없이 한 번 더 보낸다.
+function openrouter_chat(string $model, string $system, string $user, int $timeout, bool $withReasoning = true): ?string
 {
     $key = env('OPENROUTER_API_KEY');
     if ($key === null || !function_exists('curl_init')) {
         error_log('[hogwarts-hotel] OpenRouter 호출 불가: 키가 없거나 curl이 없다.');
         return null;
     }
-    $payload = json_encode([
+    $request = [
         'model'       => $model,
         'messages'    => [
             ['role' => 'system', 'content' => $system],
             ['role' => 'user',   'content' => $user],
         ],
-        'max_tokens'  => 400,
+        'max_tokens'  => 1000,
         'temperature' => 0.7,
-    ], JSON_UNESCAPED_UNICODE);
+    ];
+    if ($withReasoning) {
+        $request['reasoning'] = ['effort' => 'low', 'exclude' => true];
+    }
+    $payload = json_encode($request, JSON_UNESCAPED_UNICODE);
 
     // OPENROUTER_URL은 테스트용 가짜 서버를 붙일 때만 쓴다. 배포 환경에서는 설정하지 않는다.
     $ch = curl_init(env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'));
@@ -317,10 +333,15 @@ function openrouter_chat(string $model, string $system, string $user, int $timeo
             'X-Title: Hogwarts Hotel',
         ],
     ]);
+    $started = microtime(true);
     $body = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err  = curl_error($ch);
 
+    if ($code === 400 && $withReasoning) {
+        $left = (int)floor($timeout - (microtime(true) - $started));
+        return $left >= 2 ? openrouter_chat($model, $system, $user, $left, false) : null;
+    }
     if ($body === false || $code !== 200) {
         error_log("[hogwarts-hotel] OpenRouter 실패 model=$model http=$code err=$err");
         return null;

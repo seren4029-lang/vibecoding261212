@@ -29,7 +29,7 @@ if ($method === 'GET') {
     $houses = [];
     foreach (HOUSES as $name => $h) {
         $houses[] = [
-            'name' => $name, 'max_guests' => $h['max_guests'], 'image' => $h['image'],
+            'name' => $name, 'max_guests' => $h['max_guests'], 'image' => $h['image'], 'image_small' => $h['image_small'],
             'accent' => $h['accent'], 'motto' => $h['motto'], 'desc' => $h['desc'],
         ];
     }
@@ -93,6 +93,14 @@ if ($action === 'create') {
         json_error('요청사항은 300자까지 적을 수 있어요.', 400);
     }
 
+    // 같은 IP에서 1시간에 RESERVATION_RATE_LIMIT건까지. (가짜 예약으로 방을 막는 것 방지)
+    $hash = ip_hash();
+    $st = $pdo->prepare("SELECT count(*) FROM reservations WHERE ip_hash = ? AND created_at > now() - interval '1 hour'");
+    $st->execute([$hash]);
+    if ((int)$st->fetchColumn() >= RESERVATION_RATE_LIMIT) {
+        json_error('짧은 시간에 예약을 너무 많이 접수했어요. 잠시 뒤에 다시 해 주세요.', 429);
+    }
+
     $inStr  = $in->format('Y-m-d');
     $outStr = $out->format('Y-m-d');
     $today  = today_kst()->format('Y-m-d');
@@ -122,10 +130,10 @@ if ($action === 'create') {
         } while ($exists->fetchColumn() !== false);
 
         $st = $pdo->prepare(
-            'INSERT INTO reservations (code, room, check_in, check_out, guests, name, phone, note)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *'
+            'INSERT INTO reservations (code, room, check_in, check_out, guests, name, phone, note, ip_hash)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *'
         );
-        $st->execute([$code, $room, $inStr, $outStr, $guests, $name, $phone, $note === '' ? null : $note]);
+        $st->execute([$code, $room, $inStr, $outStr, $guests, $name, $phone, $note === '' ? null : $note, $hash]);
         $row = $st->fetch();
         $pdo->commit();
     } catch (Throwable $e) {

@@ -170,7 +170,8 @@
           .catch(function (e) {
             pending.remove();
             setStatus(e.message, 'error');
-            if (!list.children.length) load();
+            // 서버가 끊기거나 늦어진 경우(상태 코드 없음·5xx)에도 글은 이미 저장되었을 수 있으니 목록을 다시 불러온다.
+            if (!e.status || e.status >= 500 || !list.children.length) load();
           })
           .then(function () { button.disabled = false; });
       });

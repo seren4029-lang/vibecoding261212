@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Steps 1–3 of `STEPS.md` (skeleton, features, design) are done; step 4 (review/deploy) is not. `PRD.md` (Korean) is the source of truth for scope; `NOTES.md` records decisions made beyond the PRD, what was verified, and what was not (real OpenRouter calls and the Cafe24 environment have never been tried).
+Steps 1–4 of `STEPS.md` (skeleton, features, design, review) are done locally. Nothing has been deployed to Cafe24 yet; `NOTES.md` has the pre-deploy checklist and the list of what was never verified. `PRD.md` (Korean) is the source of truth for scope; `NOTES.md` records decisions made beyond the PRD, what was verified, and what was not (real OpenRouter calls and the Cafe24 environment have never been tried).
 
 The product is a feature add-on for the "호그와트 호텔" site: guestbook with AI replies, account-free lodging reservations, single-admin screen. The existing hotel main page is not in this repo.
 
@@ -40,7 +40,7 @@ Set `OPENROUTER_URL` to point AI calls at a local mock instead of openrouter.ai;
 
 ## Assets
 
-- Use `images/` (1600×900 downsized copies) in the site. `이미지/` holds multi-MB originals and is git-ignored; never reference it from site code.
+- Use `images/` in the site: 1600×900 web copies, plus `*-800.jpg` house variants (served via `srcset`) and `hero.jpg` (page banner). `1.jpg`, `cafe.jpg`, `2–5.png` are not used by the site. `이미지/` holds multi-MB originals and is git-ignored; never reference it from site code.
 - `images/2.png`–`5.png` have transparent backgrounds (furniture cutouts) and must stay PNG. The rest are JPG.
 - `이미지/code_artifact.html` is an older cafe-studio page whose dark-academia palette (`#0f0d0b`, `#d4af37`, `#f3ead8`) and fonts (Cinzel, Noto Serif KR, Inter) can be reused for visual consistency.
 - `해솔마을.txt` is an untracked prompt template, not project content; leave it out of commits.
