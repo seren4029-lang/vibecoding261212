@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0d0b">
+  <meta name="description" content="안개 낀 성으로 이어지는 돌다리 너머, 네 기숙사의 방이 기다리는 호그와트 호텔. 회원가입 없이 예약하고, 방명록에 남긴 글에는 안내원 도비가 답해 드려요.">
+  <title>호그와트 호텔</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html" aria-label="호그와트 호텔 처음 화면">
+        <span class="brand__en">HOGWARTS HOTEL</span>
+        <span class="brand__ko">호그와트 호텔</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="guestbook.html">방명록</a>
+        <a href="reserve.html">숙소 예약</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home">
+    <div class="container home__grid">
+      <div class="home__copy">
+        <p class="eyebrow">Welcome to</p>
+        <h1>호그와트 호텔</h1>
+        <p class="home__lead">안개 낀 성으로 이어지는 돌다리를 건너면, 네 기숙사의 방이 기다리고 있어요. 궁금한 점은 안내원 도비에게 물어보세요.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="reserve.html">숙소 예약하기</a>
+          <a class="btn btn-ghost" href="guestbook.html">방명록 남기기</a>
+        </div>
+        <ul class="home__facts">
+          <li>회원가입도 결제도 필요 없어요.</li>
+          <li>예약번호와 연락처로 언제든 확인하고 취소할 수 있어요.</li>
+          <li>체크인 15:00 · 체크아웃 11:00</li>
+        </ul>
+      </div>
+
+      <!-- 같은 크기(3:4)의 겹판 다섯 장을 포개어 놓은 그림. 겹판마다 깊이(--depth)가 달라 마우스를 움직이면 살짝 어긋나 보인다. -->
+      <div class="stage" id="stage" role="img" aria-label="안개 낀 호그와트 성으로 이어지는 돌다리와 문기둥, 그 앞에서 등불과 안내 지도를 들고 손짓하는 안내원 도비">
+        <div class="stage__layer stage__layer--bg" style="--depth:5">
+          <img src="images/home-bg-800.webp" srcset="images/home-bg-800.webp 800w, images/home-bg-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" fetchpriority="high" decoding="async">
+        </div>
+        <div class="stage__layer stage__layer--owls" style="--depth:8">
+          <img src="images/home-owls-800.webp" srcset="images/home-owls-800.webp 800w, images/home-owls-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
+        </div>
+        <div class="stage__layer stage__layer--gate" style="--depth:10">
+          <img src="images/home-gate-800.webp" srcset="images/home-gate-800.webp 800w, images/home-gate-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
+        </div>
+        <div class="stage__layer stage__layer--sign" style="--depth:14">
+          <img src="images/home-sign-800.webp" srcset="images/home-sign-800.webp 800w, images/home-sign-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
+        </div>
+        <div class="stage__layer stage__layer--dobby" style="--depth:18">
+          <img src="images/home-dobby-800.webp" srcset="images/home-dobby-800.webp 800w, images/home-dobby-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 호그와트 호텔</div>
+  </footer>
+
+  <script>
+    // 마우스가 있는 기기에서만, 움직임 줄이기 설정이 아닐 때만 그림이 살짝 따라 움직인다.
+    (function () {
+      var stage = document.getElementById('stage');
+      if (!stage || !window.matchMedia) return;
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      stage.addEventListener('pointermove', function (e) {
+        var r = stage.getBoundingClientRect();
+        stage.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        stage.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      });
+      stage.addEventListener('pointerleave', function () {
+        stage.style.setProperty('--px', 0);
+        stage.style.setProperty('--py', 0);
+      });
+    })();
+  </script>
+</body>
+</html>
