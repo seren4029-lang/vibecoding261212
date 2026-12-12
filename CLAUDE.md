@@ -41,8 +41,8 @@ Set `OPENROUTER_URL` to point AI calls at a local mock instead of openrouter.ai;
 
 ## Assets
 
-- Use `images/` in the site: 1600×900 web copies, plus `*-800.jpg` house variants (served via `srcset`) and `hero.jpg` (page banner). `1.jpg`, `cafe.jpg`, `2–5.png` are not used by the site. `이미지/` holds multi-MB originals and is git-ignored; never reference it from site code.
-- `images/2.png`–`5.png` have transparent backgrounds (furniture cutouts) and must stay PNG. The rest are JPG.
+- Use `images/` in the site: 1600×900 web copies, plus `*-800.jpg` house variants (served via `srcset`) and `hero.jpg` (page banner). `1.jpg`, `cafe.jpg`, `2–5.png` are not used by the site: they stay on disk but are untracked and git-ignored (removed from the repo on request), so don't re-add them. `이미지/` holds multi-MB originals and is git-ignored; never reference it from site code.
+- `images/2.png`–`5.png` (local only) have transparent backgrounds (furniture cutouts) and must stay PNG. The rest are JPG.
 - `이미지/code_artifact.html` is an older cafe-studio page whose dark-academia palette (`#0f0d0b`, `#d4af37`, `#f3ead8`) and fonts (Cinzel, Noto Serif KR, Inter) can be reused for visual consistency.
 - `해솔마을.txt` is an untracked prompt template, not project content; leave it out of commits.
 
