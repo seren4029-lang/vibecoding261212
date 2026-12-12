@@ -10,12 +10,29 @@ date_default_timezone_set('Asia/Seoul');
 ini_set('display_errors', '0');
 
 // ---------- 숙소(기숙사) 설정 ----------
-// 객실 수·최대 인원은 임시 기본값이다 (NOTES.md 참고). 확정되면 여기만 고친다.
+// 객실 수·최대 인원·소개 문구는 임시 기본값이다 (NOTES.md 참고). 확정되면 여기만 고친다.
+// accent는 화면에서 숙소 카드의 테두리 색으로만 쓴다.
 const HOUSES = [
-    '그리핀도르' => ['rooms' => 3, 'max_guests' => 4, 'image' => 'images/gryffindor.jpg'],
-    '레번클로'   => ['rooms' => 3, 'max_guests' => 4, 'image' => 'images/ravenclaw.jpg'],
-    '슬리데린'   => ['rooms' => 3, 'max_guests' => 4, 'image' => 'images/slytherin.jpg'],
-    '후플푸프'   => ['rooms' => 3, 'max_guests' => 4, 'image' => 'images/hufflepuff.jpg'],
+    '그리핀도르' => [
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/gryffindor.jpg', 'accent' => '#d0414b',
+        'motto' => '용기의 방',
+        'desc'  => '붉은 벨벳 캐노피 침대와 석조 벽난로, 사자 문장 태피스트리가 있는 방이에요. 따뜻하고 활기찬 분위기를 좋아하는 분께 어울려요.',
+    ],
+    '레번클로' => [
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/ravenclaw.jpg', 'accent' => '#5f86d8',
+        'motto' => '지혜의 방',
+        'desc'  => '별자리가 그려진 아치형 천장과 푸른 캐노피 침대, 망원경이 놓인 창가가 있는 방이에요. 책을 읽거나 별을 보며 조용히 쉬고 싶은 분께 좋아요.',
+    ],
+    '슬리데린' => [
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/slytherin.jpg', 'accent' => '#3fae78',
+        'motto' => '야망의 방',
+        'desc'  => '돌벽과 초록 벨벳 캐노피 침대, 은은한 초록빛 창이 있는 서늘하고 차분한 방이에요. 가죽 안락의자와 벽난로가 있어요.',
+    ],
+    '후플푸프' => [
+        'rooms' => 3, 'max_guests' => 4, 'image' => 'images/hufflepuff.jpg', 'accent' => '#e3b53a',
+        'motto' => '다정함의 방',
+        'desc'  => '나무 들보 천장과 노란 퀼트 이불을 덮은 아늑한 침대 칸, 창가의 화분이 있는 포근한 방이에요. 차 한 잔 하며 쉬기 좋아요.',
+    ],
 ];
 const CHECK_IN_TIME  = '15:00';
 const CHECK_OUT_TIME = '11:00';

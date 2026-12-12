@@ -4,44 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f0d0b">
   <title>관리자 · 호그와트 호텔</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>호그와트 호텔 관리자</h1>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="brand">
+        <span class="brand__en">HOGWARTS HOTEL</span>
+        <span class="brand__ko">호그와트 호텔 관리자</span>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section id="login" aria-labelledby="login-title">
-      <h2 id="login-title">로그인</h2>
-      <form id="login-form">
-        <label for="ad-password">관리자 비밀번호</label>
-        <input id="ad-password" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit">들어가기</button>
-        <p id="ad-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- 로그인 뒤에만 보인다 -->
-    <div id="panel" hidden>
-      <button type="button" id="logout">로그아웃</button>
-
-      <section id="ad-guestbook" aria-labelledby="ad-gb-title">
-        <h2 id="ad-gb-title">방명록 관리</h2>
-        <div id="ad-gb-list"></div>
+  <main id="main">
+    <div class="container container--wide">
+      <section id="login" class="login-card card" aria-labelledby="login-title">
+        <h1 id="login-title" class="section__title">관리자 로그인</h1>
+        <p class="section__sub">관리자 비밀번호를 입력해 주세요.</p>
+        <form id="login-form" class="form">
+          <div class="field">
+            <label for="ad-password">비밀번호</label>
+            <input id="ad-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">들어가기</button>
+          <p id="ad-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
       </section>
 
-      <section id="ad-reservations" aria-labelledby="ad-rv-title">
-        <h2 id="ad-rv-title">예약 관리</h2>
-        <div id="ad-rv-list"></div>
-      </section>
+      <!-- 로그인 뒤에만 보인다 -->
+      <div id="panel" hidden>
+        <div class="admin-bar">
+          <nav class="subnav" aria-label="관리 메뉴">
+            <a href="#ad-guestbook">방명록</a>
+            <a href="#ad-reservations">예약</a>
+            <a href="#ad-settings">설정</a>
+          </nav>
+          <button type="button" id="logout" class="btn btn-ghost">로그아웃</button>
+        </div>
 
-      <section id="ad-settings" aria-labelledby="ad-set-title">
-        <h2 id="ad-set-title">설정</h2>
-        <div id="ad-set-form"></div>
-      </section>
+        <section id="ad-guestbook" class="section admin-section" aria-labelledby="ad-gb-title">
+          <h2 id="ad-gb-title" class="section__title">방명록 관리</h2>
+          <p class="section__sub">도비의 답글을 고쳐 쓰거나 다시 만들 수 있어요. 최근 200개까지 보여요.</p>
+          <div id="ad-gb-list"></div>
+        </section>
+
+        <section id="ad-reservations" class="section admin-section" aria-labelledby="ad-rv-title">
+          <h2 id="ad-rv-title" class="section__title">예약 관리</h2>
+          <p class="section__sub">상태를 바꾸면 손님 화면에도 바로 반영돼요. 연락처는 전체가 보여요.</p>
+          <div id="ad-rv-list"></div>
+        </section>
+
+        <section id="ad-settings" class="section admin-section" aria-labelledby="ad-set-title">
+          <h2 id="ad-set-title" class="section__title">설정</h2>
+          <p class="section__sub">도비가 답글을 쓸 때 쓰는 AI 모델과 말투를 정해요.</p>
+          <div id="ad-set-form"></div>
+        </section>
+      </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">© 호그와트 호텔</div>
+  </footer>
+
   <script src="js/common.js"></script>
   <script>
     (function () {
@@ -59,6 +91,11 @@
 
       function post(body) { return api(ADMIN, body); }
 
+      function setStatus(el, text, tone) {
+        el.textContent = text;
+        if (tone) el.setAttribute('data-tone', tone); else el.removeAttribute('data-tone');
+      }
+
       // 로그인이 풀렸으면(401) 로그인 화면으로 돌아간다.
       function fail(e) {
         if (e.status === 401) { showLogin('로그인이 만료되었어요. 다시 들어와 주세요.'); return; }
@@ -68,7 +105,7 @@
       function showLogin(msg) {
         panel.hidden = true;
         loginSection.hidden = false;
-        loginStatus.textContent = msg || '';
+        setStatus(loginStatus, msg || '');
         loginForm.elements.password.value = '';
       }
 
@@ -78,72 +115,85 @@
         loadGuestbook(); loadReservations(); loadSettings();
       }
 
+      function stateBox(text) { return h('div', { class: 'state' }, h('p', {}, text)); }
+
       // ---------- 방명록 ----------
       function gbRow(it) {
-        var reply = h('textarea', { rows: 3, maxlength: 1000, 'aria-label': '도비 답글' }, it.reply || '');
-        var note = h('span', { role: 'status' });
-        return h('article', {},
-          h('h3', {}, '#' + it.id + ' ' + it.name),
+        var reply = h('textarea', { rows: 3, maxlength: 1000, id: 'gb-reply-' + it.id }, it.reply || '');
+        var note = h('span', { class: 'note', role: 'status' });
+        return h('article', { class: 'admin-entry' },
+          h('h3', {}, '#' + it.id + ' · ' + it.name),
           h('time', { datetime: it.created_at }, HH.fmtTime(it.created_at)),
-          h('p', { style: 'white-space: pre-wrap' }, it.message),
-          h('label', {}, '도비 답글', it.reply_model ? ' (' + it.reply_model + ')' : ''),
+          h('p', { class: 'admin-entry__msg' }, it.message),
+          h('label', { for: 'gb-reply-' + it.id }, '도비 답글', it.reply_model ? ' · ' + it.reply_model : ''),
           reply,
-          h('div', {},
-            h('button', { type: 'button', onclick: function () {
+          h('div', { class: 'btn-row' },
+            h('button', { type: 'button', class: 'btn btn-primary', onclick: function () {
               post({ action: 'guestbook.update_reply', id: it.id, reply: reply.value })
                 .then(function () { note.textContent = '저장했어요.'; }).catch(fail);
             } }, '답글 저장'),
-            h('button', { type: 'button', onclick: function (ev) {
+            h('button', { type: 'button', class: 'btn btn-ghost', onclick: function (ev) {
               ev.target.disabled = true; note.textContent = '도비가 다시 쓰는 중…';
               post({ action: 'guestbook.regenerate', id: it.id })
                 .then(function (d) { reply.value = d.reply; note.textContent = '다시 만들었어요. (' + d.reply_model + ')'; })
                 .catch(function (e) { note.textContent = ''; fail(e); })
                 .then(function () { ev.target.disabled = false; });
             } }, '답글 다시 생성'),
-            h('button', { type: 'button', onclick: function () {
+            h('button', { type: 'button', class: 'btn btn-danger', onclick: function () {
               if (!window.confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
               post({ action: 'guestbook.delete', id: it.id }).then(loadGuestbook).catch(fail);
             } }, '글 삭제'),
-            note
-          )
-        );
+            note));
       }
 
       function loadGuestbook() {
         api(ADMIN + '?resource=guestbook').then(function (d) {
-          gbList.replaceChildren.apply(gbList, d.items.length ? d.items.map(gbRow) : [h('p', {}, '글이 없어요.')]);
+          gbList.replaceChildren.apply(gbList, d.items.length ? d.items.map(gbRow) : [stateBox('글이 없어요.')]);
         }).catch(fail);
       }
 
       // ---------- 예약 ----------
-      function select(name, options, value, label) {
-        return h('label', {}, label + ' ',
-          h('select', { name: name },
-            h('option', { value: '' }, '전체'),
-            options.map(function (o) { return h('option', { value: o, selected: o === value }, o); })));
+      function field(label, control) { return h('div', { class: 'field' }, h('label', {}, label), control); }
+
+      function select(name, options, value) {
+        return h('select', { name: name },
+          h('option', { value: '' }, '전체'),
+          options.map(function (o) { return h('option', { value: o, selected: o === value }, o); }));
+      }
+
+      function statusBadge(s) {
+        return h('span', { class: s === '확정' ? 'badge badge--confirmed' : s === '취소' ? 'badge badge--cancelled' : 'badge' }, s);
+      }
+
+      // 숫자만 저장된 연락처를 보기 좋게 (01012345678 → 010-1234-5678)
+      function fmtPhone(d) {
+        if (/^01\d{9}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+        if (/^01\d{8}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+        return d;
       }
 
       function rvRow(r) {
-        var statusSel = h('select', { 'aria-label': '상태 변경' },
+        var statusSel = h('select', { 'aria-label': r.code + ' 상태 변경' },
           ['접수', '확정', '취소'].map(function (s) { return h('option', { value: s, selected: s === r.status }, s); }));
         return h('tr', {},
-          h('td', {}, r.code),
-          h('td', {}, r.room),
-          h('td', {}, r.check_in + ' ~ ' + r.check_out),
-          h('td', {}, r.guests + '명'),
-          h('td', {}, r.name),
-          h('td', {}, r.phone),
-          h('td', { style: 'white-space: pre-wrap' }, r.note || ''),
-          h('td', {}, statusSel,
-            h('button', { type: 'button', onclick: function () {
+          h('td', { 'data-label': '예약번호' }, h('span', { class: 'code' }, r.code)),
+          h('td', { 'data-label': '숙소' }, r.room),
+          h('td', { 'data-label': '기간' }, r.check_in + ' ~ ' + r.check_out),
+          h('td', { 'data-label': '인원' }, r.guests + '명'),
+          h('td', { 'data-label': '예약자' }, r.name),
+          h('td', { 'data-label': '연락처' }, fmtPhone(r.phone)),
+          h('td', { 'data-label': '요청사항', style: 'white-space: pre-wrap' }, r.note || '—'),
+          h('td', { 'data-label': '현재 상태' }, statusBadge(r.status)),
+          h('td', { 'data-label': '' }, h('div', { class: 'cell-actions' },
+            statusSel,
+            h('button', { type: 'button', class: 'btn btn-ghost', onclick: function () {
               post({ action: 'reservations.set_status', id: r.id, status: statusSel.value })
                 .then(loadReservations).catch(function (e) { fail(e); loadReservations(); });
-            } }, '적용')),
-          h('td', {}, h('button', { type: 'button', onclick: function () {
-            if (!window.confirm(r.code + ' 예약을 삭제할까요? 되돌릴 수 없어요.')) return;
-            post({ action: 'reservations.delete', id: r.id }).then(loadReservations).catch(fail);
-          } }, '삭제'))
-        );
+            } }, '적용'),
+            h('button', { type: 'button', class: 'btn btn-danger', onclick: function () {
+              if (!window.confirm(r.code + ' 예약을 삭제할까요? 되돌릴 수 없어요.')) return;
+              post({ action: 'reservations.delete', id: r.id }).then(loadReservations).catch(fail);
+            } }, '삭제'))));
       }
 
       function loadReservations() {
@@ -151,21 +201,21 @@
           .map(function (k) { return k + '=' + encodeURIComponent(filter[k]); });
         api(ADMIN + '?resource=reservations' + (qs.length ? '&' + qs.join('&') : '')).then(function (d) {
           rooms = d.rooms;
-          var f = h('form', { onsubmit: function (ev) {
+          var f = h('form', { class: 'filters', onsubmit: function (ev) {
             ev.preventDefault();
             ['status', 'room', 'from', 'to'].forEach(function (k) { filter[k] = f.elements[k].value; });
             loadReservations();
           } },
-            select('status', ['접수', '확정', '취소'], filter.status, '상태'),
-            select('room', rooms, filter.room, '숙소'),
-            h('label', {}, '체크아웃 이후 ', h('input', { type: 'date', name: 'from', value: filter.from })),
-            h('label', {}, '체크인 이전 ', h('input', { type: 'date', name: 'to', value: filter.to })),
-            h('button', { type: 'submit' }, '조회'));
+            field('상태', select('status', ['접수', '확정', '취소'], filter.status)),
+            field('숙소', select('room', rooms, filter.room)),
+            field('체크아웃 이후', h('input', { type: 'date', name: 'from', value: filter.from })),
+            field('체크인 이전', h('input', { type: 'date', name: 'to', value: filter.to })),
+            h('button', { type: 'submit', class: 'btn btn-primary' }, '조회'));
           var table = d.items.length
-            ? h('table', {},
-                h('thead', {}, h('tr', {}, ['예약번호', '숙소', '기간', '인원', '예약자', '연락처', '요청사항', '상태', ''].map(function (t) { return h('th', { scope: 'col' }, t); }))),
-                h('tbody', {}, d.items.map(rvRow)))
-            : h('p', {}, '조건에 맞는 예약이 없어요.');
+            ? h('div', { class: 'table-wrap' }, h('table', {},
+                h('thead', {}, h('tr', {}, ['예약번호', '숙소', '기간', '인원', '예약자', '연락처', '요청사항', '상태', '관리'].map(function (t) { return h('th', { scope: 'col' }, t); }))),
+                h('tbody', {}, d.items.map(rvRow))))
+            : stateBox('조건에 맞는 예약이 없어요.');
           rvList.replaceChildren(f, table);
         }).catch(fail);
       }
@@ -173,37 +223,38 @@
       // ---------- 설정 ----------
       function loadSettings() {
         api(ADMIN + '?resource=settings').then(function (d) {
-          var model = h('select', { name: 'ai_model' },
+          var model = h('select', { name: 'ai_model', id: 'set-model' },
             d.models.map(function (m, i) { return h('option', { value: m, selected: m === d.ai_model }, m + (i === 0 ? ' (기본)' : '')); }));
-          var prompt = h('textarea', { name: 'dobby_prompt', rows: 10, maxlength: 2000 }, d.dobby_prompt);
-          var note = h('span', { role: 'status' });
-          setBox.replaceChildren(h('form', { onsubmit: function (ev) {
+          var prompt = h('textarea', { name: 'dobby_prompt', id: 'set-prompt', rows: 10, maxlength: 2000 }, d.dobby_prompt);
+          var note = h('p', { class: 'form-status', role: 'status' });
+          setBox.replaceChildren(h('form', { class: 'settings-form', onsubmit: function (ev) {
             ev.preventDefault();
             post({ action: 'settings.save', ai_model: model.value, dobby_prompt: prompt.value })
-              .then(function () { note.textContent = '저장했어요.'; }).catch(fail);
+              .then(function () { setStatus(note, '저장했어요.', 'ok'); }).catch(fail);
           } },
-            h('label', {}, '도비가 쓸 AI 모델 ', model),
-            h('p', {}, '선택한 모델이 실패하면 나머지 모델을 순서대로 시도해요.'),
-            h('label', {}, '도비 말투 프롬프트'), prompt,
-            h('button', { type: 'submit' }, '설정 저장'),
-            h('button', { type: 'button', onclick: function () { prompt.value = d.default_prompt; } }, '기본 프롬프트로 되돌리기'),
+            h('div', { class: 'field' }, h('label', { for: 'set-model' }, '도비가 쓸 AI 모델'), model,
+              h('p', { class: 'hint' }, '선택한 모델이 실패하면 나머지 모델을 순서대로 시도해요.')),
+            h('div', { class: 'field' }, h('label', { for: 'set-prompt' }, '도비 말투 프롬프트'), prompt),
+            h('div', { class: 'btn-row' },
+              h('button', { type: 'submit', class: 'btn btn-primary' }, '설정 저장'),
+              h('button', { type: 'button', class: 'btn btn-ghost', onclick: function () { prompt.value = d.default_prompt; } }, '기본 프롬프트로 되돌리기')),
             note));
         }).catch(fail);
       }
 
       loginForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        loginStatus.textContent = '확인하는 중이에요…';
+        setStatus(loginStatus, '확인하는 중이에요…');
         post({ action: 'login', password: loginForm.elements.password.value })
           .then(showPanel)
-          .catch(function (e) { loginStatus.textContent = e.message; });
+          .catch(function (e) { setStatus(loginStatus, e.message, 'error'); });
       });
 
       document.getElementById('logout').addEventListener('click', function () {
         post({ action: 'logout' }).then(function () { showLogin('로그아웃했어요.'); }).catch(fail);
       });
 
-      api(ADMIN).then(function (d) { if (d.logged_in) showPanel(); }).catch(function (e) { loginStatus.textContent = e.message; });
+      api(ADMIN).then(function (d) { if (d.logged_in) showPanel(); }).catch(function (e) { setStatus(loginStatus, e.message, 'error'); });
     })();
   </script>
 </body>

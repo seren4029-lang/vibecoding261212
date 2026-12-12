@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Steps 1–2 of `STEPS.md` (skeleton, features) are done; step 3 (design) and 4 (review/deploy) are not. Pages are still unstyled. `PRD.md` (Korean) is the source of truth for scope; `NOTES.md` records decisions made beyond the PRD, what was verified, and what was not (real OpenRouter calls and the Cafe24 environment have never been tried).
+Steps 1–3 of `STEPS.md` (skeleton, features, design) are done; step 4 (review/deploy) is not. `PRD.md` (Korean) is the source of truth for scope; `NOTES.md` records decisions made beyond the PRD, what was verified, and what was not (real OpenRouter calls and the Cafe24 environment have never been tried).
 
 The product is a feature add-on for the "호그와트 호텔" site: guestbook with AI replies, account-free lodging reservations, single-admin screen. The existing hotel main page is not in this repo.
 
@@ -24,8 +24,8 @@ Set `OPENROUTER_URL` to point AI calls at a local mock instead of openrouter.ai;
 
 ## Architecture
 
-- Static pages (`guestbook.html`, `reserve.html`, `admin.html`) each embed their own script and share `js/common.js` (`HH.h` DOM builder, `HH.api` fetch wrapper). User-supplied text must only ever go in via `textContent`/`h()`, never `innerHTML`.
-- `api/guestbook.php`, `api/reservations.php`, `api/admin.php` are JSON endpoints; all shared logic lives in `api/_common.php`: env access, PDO + `ensure_schema()` (auto-creates the three tables), house/room constants (`HOUSES`, counts and max guests are placeholder values), AI reply generation, reservation helpers.
+- Static pages (`guestbook.html`, `reserve.html`, `admin.html`) share one stylesheet, `css/style.css` (design tokens in `:root`; mobile-first with breakpoints at 640/860/900/1100px), each embed their own script, and share `js/common.js` (`HH.h` DOM builder, `HH.api` fetch wrapper). User-supplied text must only ever go in via `textContent`/`h()`, never `innerHTML`.
+- `api/guestbook.php`, `api/reservations.php`, `api/admin.php` are JSON endpoints; all shared logic lives in `api/_common.php`: env access, PDO + `ensure_schema()` (auto-creates the three tables), house/room constants (`HOUSES`: room counts, max guests, motto/description copy, and accent color are placeholder values that the reservation API sends to the page), AI reply generation, reservation helpers.
 - AI replies: `generate_dobby_reply()` tries the admin-chosen model first, then the rest of `AI_MODELS`, within a 45s total budget. The guestbook row is inserted before the AI call so a failure never loses the post. Settings (`ai_model`, `dobby_prompt`) and admin login-failure counters live in the `settings` table.
 - Reservations: availability is checked by counting overlapping non-cancelled rows against the house's room count under a per-room `pg_advisory_xact_lock`. Guests identify a reservation by code + phone (digits only, stored normalized); lookup/cancel failures must stay indistinguishable.
 - Admin auth is a signed, HttpOnly cookie derived from `ADMIN_PASSWORD` (no server sessions). Admin POSTs must be `application/json`.

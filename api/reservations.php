@@ -28,7 +28,10 @@ $pdo = db();
 if ($method === 'GET') {
     $houses = [];
     foreach (HOUSES as $name => $h) {
-        $houses[] = ['name' => $name, 'max_guests' => $h['max_guests'], 'image' => $h['image']];
+        $houses[] = [
+            'name' => $name, 'max_guests' => $h['max_guests'], 'image' => $h['image'],
+            'accent' => $h['accent'], 'motto' => $h['motto'], 'desc' => $h['desc'],
+        ];
     }
     json_response([
         'ok'         => true,

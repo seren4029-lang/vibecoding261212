@@ -3,43 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0d0b">
   <title>방명록 · 호그와트 호텔</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>호그와트 호텔</h1>
-    <nav aria-label="주요 메뉴">
-      <a href="guestbook.html" aria-current="page">방명록</a>
-      <a href="reserve.html">숙소 예약</a>
-    </nav>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="brand">
+        <span class="brand__en">HOGWARTS HOTEL</span>
+        <span class="brand__ko">호그와트 호텔</span>
+      </div>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="guestbook.html" aria-current="page">방명록</a>
+        <a href="reserve.html">숙소 예약</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <section id="write" aria-labelledby="write-title">
-      <h2 id="write-title">방명록 남기기</h2>
-      <form id="guestbook-form" autocomplete="off">
-        <label for="gb-name">이름</label>
-        <input id="gb-name" name="name" type="text" maxlength="20" required>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Guestbook</p>
+      <h1>방명록</h1>
+      <p>여행 전에 궁금한 점이나 인사를 남겨 주세요. 안내원 도비가 직접 답장을 써 드려요.</p>
+    </div>
+  </section>
 
-        <label for="gb-message">내용</label>
-        <textarea id="gb-message" name="message" maxlength="500" rows="4" required></textarea>
+  <main id="main">
+    <div class="container gb-layout">
+      <section id="write" class="gb-write card" aria-labelledby="write-title">
+        <h2 id="write-title" class="section__title">글 남기기</h2>
+        <p class="section__sub">회원가입 없이 이름과 내용만 적으면 돼요.</p>
+        <form id="guestbook-form" class="form" autocomplete="off">
+          <div class="field">
+            <label for="gb-name">이름</label>
+            <input id="gb-name" name="name" type="text" maxlength="20" required placeholder="예: 해리">
+          </div>
 
-        <!-- 스팸 방지용 숨김 칸: 사람은 비워 둔다 -->
-        <div hidden aria-hidden="true">
-          <label for="gb-website">웹사이트</label>
-          <input id="gb-website" name="website" type="text" tabindex="-1">
-        </div>
+          <div class="field">
+            <label for="gb-message">내용</label>
+            <textarea id="gb-message" name="message" maxlength="500" rows="5" required placeholder="궁금한 점이나 하고 싶은 말을 적어 주세요."></textarea>
+            <div class="counter" id="gb-count" aria-hidden="true">0 / 500</div>
+          </div>
 
-        <button type="submit">남기기</button>
-        <p id="gb-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+          <!-- 스팸 방지용 숨김 칸: 사람은 비워 둔다 -->
+          <div hidden aria-hidden="true">
+            <label for="gb-website">웹사이트</label>
+            <input id="gb-website" name="website" type="text" tabindex="-1">
+          </div>
 
-    <section id="list" aria-labelledby="list-title">
-      <h2 id="list-title">남겨진 글</h2>
-      <div id="gb-list"><!-- 글과 도비의 답글이 여기에 들어간다 --></div>
-    </section>
+          <button type="submit" class="btn btn-primary">남기기</button>
+          <p id="gb-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="list" aria-labelledby="list-title">
+        <h2 id="list-title" class="section__title">남겨진 글</h2>
+        <p class="section__sub">최근 글부터 보여드려요.</p>
+        <div id="gb-list"><!-- 글과 도비의 답글이 여기에 들어간다 --></div>
+      </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">© 호그와트 호텔</div>
+  </footer>
+
   <script src="js/common.js"></script>
   <script>
     (function () {
@@ -47,52 +81,101 @@
       var form = document.getElementById('guestbook-form');
       var status = document.getElementById('gb-status');
       var list = document.getElementById('gb-list');
+      var count = document.getElementById('gb-count');
       var button = form.querySelector('button[type="submit"]');
+      var MAX = 500;
+
+      function setStatus(text, tone) {
+        status.textContent = text;
+        if (tone) status.setAttribute('data-tone', tone); else status.removeAttribute('data-tone');
+      }
+
+      function head(name, iso) {
+        return h('div', { class: 'entry__head' },
+          h('div', { class: 'avatar', 'aria-hidden': 'true' }, Array.from(name)[0] || '?'),
+          h('div', {},
+            h('h3', { class: 'entry__name' }, name),
+            iso ? h('time', { datetime: iso }, HH.fmtTime(iso)) : h('time', {}, '방금')));
+      }
+
+      function replyBox(item) {
+        if (item.reply) {
+          return h('div', { class: 'reply' },
+            h('div', { class: 'reply__who' }, h('span', { class: 'sock', 'aria-hidden': 'true' }, '🧦'), '도비'),
+            h('p', { class: 'reply__text' }, item.reply));
+        }
+        return h('div', { class: 'reply reply--empty' }, '도비의 답글이 아직 없어요.');
+      }
 
       function card(item) {
-        return h('article', { 'data-id': item.id },
-          h('h3', {}, item.name),
-          h('time', { datetime: item.created_at }, HH.fmtTime(item.created_at)),
-          h('p', { style: 'white-space: pre-wrap' }, item.message),
-          item.reply
-            ? h('div', { class: 'reply' }, h('strong', {}, '도비'), h('p', { style: 'white-space: pre-wrap' }, item.reply))
-            : h('p', { class: 'reply-empty' }, '아직 도비의 답글이 없어요.')
-        );
+        return h('article', { class: 'entry', 'data-id': item.id },
+          head(item.name, item.created_at),
+          h('p', { class: 'entry__msg' }, item.message),
+          replyBox(item));
+      }
+
+      // 답장을 기다리는 동안 보여주는 임시 카드
+      function pendingCard(name, message) {
+        return h('article', { class: 'entry', 'aria-busy': 'true' },
+          head(name, null),
+          h('p', { class: 'entry__msg' }, message),
+          h('div', { class: 'reply' },
+            h('div', { class: 'reply__who' }, h('span', { class: 'sock', 'aria-hidden': 'true' }, '🧦'), '도비'),
+            h('p', { class: 'reply__text' }, h('span', { class: 'typing', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), ' 답장을 쓰고 있어요…')));
+      }
+
+      function stateBox(icon, text, error, retry) {
+        return h('div', { class: 'state' + (error ? ' state--error' : ''), role: error ? 'alert' : null },
+          h('span', { class: 'state__icon', 'aria-hidden': 'true' }, icon),
+          h('p', {}, text),
+          retry ? h('button', { type: 'button', class: 'btn btn-ghost', onclick: retry }, '다시 불러오기') : null);
       }
 
       function render(items) {
         list.replaceChildren.apply(list, items.length
           ? items.map(card)
-          : [h('p', {}, '아직 남겨진 글이 없어요. 첫 글을 남겨 보세요.')]);
+          : [stateBox('🦉', '아직 남겨진 글이 없어요. 첫 글을 남겨 보세요.')]);
       }
 
       function load() {
         return api('api/guestbook.php').then(function (d) { render(d.items); }, function (e) {
-          list.replaceChildren(h('p', { role: 'alert' }, e.message));
+          list.replaceChildren(stateBox('⚠️', e.message, true, function () { list.replaceChildren(stateBox('⏳', '글을 불러오는 중이에요…')); load(); }));
         });
       }
 
-      form.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        button.disabled = true;
-        status.textContent = '도비가 답장을 쓰고 있어요…';
-        api('api/guestbook.php', {
-          name: form.elements.name.value,
-          message: form.elements.message.value,
-          website: form.elements.website.value
-        }).then(function (d) {
-          form.elements.message.value = '';
-          status.textContent = d.reply_failed
-            ? '글은 남겼어요. 도비의 답장은 아직 도착하지 않았어요.'
-            : '도비가 답장을 남겼어요.';
-          return load();
-        }).catch(function (e) {
-          status.textContent = e.message;
-        }).then(function () {
-          button.disabled = false;
-        });
+      form.elements.message.addEventListener('input', function () {
+        var n = Array.from(form.elements.message.value).length;
+        count.textContent = n + ' / ' + MAX;
+        count.setAttribute('data-over', n > MAX ? 'true' : 'false');
       });
 
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var name = form.elements.name.value, message = form.elements.message.value;
+        button.disabled = true;
+        setStatus('도비가 답장을 쓰고 있어요…');
+        var pending = pendingCard(name.trim(), message.trim());
+        list.prepend(pending);
+        // 비어 있다는 안내 문구가 있으면 지운다.
+        var empty = list.querySelector('.state');
+        if (empty) empty.remove();
+
+        api('api/guestbook.php', { name: name, message: message, website: form.elements.website.value })
+          .then(function (d) {
+            form.elements.message.value = '';
+            count.textContent = '0 / ' + MAX;
+            setStatus(d.reply_failed ? '글은 남겼어요. 도비의 답장은 아직 도착하지 않았어요.' : '도비가 답장을 남겼어요.', 'ok');
+            return load();
+          })
+          .catch(function (e) {
+            pending.remove();
+            setStatus(e.message, 'error');
+            if (!list.children.length) load();
+          })
+          .then(function () { button.disabled = false; });
+      });
+
+      list.replaceChildren(stateBox('⏳', '글을 불러오는 중이에요…'));
       load();
     })();
   </script>

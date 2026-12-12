@@ -3,68 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0d0b">
   <title>숙소 예약 · 호그와트 호텔</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>호그와트 호텔</h1>
-    <nav aria-label="주요 메뉴">
-      <a href="guestbook.html">방명록</a>
-      <a href="reserve.html" aria-current="page">숙소 예약</a>
-    </nav>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="brand">
+        <span class="brand__en">HOGWARTS HOTEL</span>
+        <span class="brand__ko">호그와트 호텔</span>
+      </div>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="guestbook.html">방명록</a>
+        <a href="reserve.html" aria-current="page">숙소 예약</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <section id="book" aria-labelledby="book-title">
-      <h2 id="book-title">숙소 예약</h2>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Reservation</p>
+      <h1>숙소 예약</h1>
+      <p>기숙사를 고르고 날짜와 연락처만 적으면 끝나요. 회원가입도, 결제도 필요 없어요.</p>
+    </div>
+  </section>
 
-      <!-- 1. 숙소 선택: 카드 4장이 여기에 들어간다 (그리핀도르 · 레번클로 · 슬리데린 · 후플푸프) -->
-      <div id="house-list"></div>
+  <main id="main">
+    <div class="container">
+      <section id="book" class="section" aria-labelledby="book-title">
+        <h2 id="book-title" class="section__title">예약하기</h2>
+        <p class="section__sub">네 곳의 기숙사 가운데 묵고 싶은 방을 골라 주세요.</p>
 
-      <form id="reserve-form" autocomplete="off">
-        <!-- 2. 일정·인원 -->
-        <label for="rv-checkin">체크인</label>
-        <input id="rv-checkin" name="check_in" type="date" required>
+        <form id="reserve-form" class="steps" autocomplete="off">
+          <!-- 1. 숙소 선택: 카드 4장이 여기에 들어간다 -->
+          <fieldset class="step">
+            <legend class="step__title">숙소 고르기</legend>
+            <div id="house-list" class="house-grid">
+              <div class="state" style="grid-column: 1 / -1"><span class="state__icon" aria-hidden="true">⏳</span><p>숙소를 불러오는 중이에요…</p></div>
+            </div>
+          </fieldset>
 
-        <label for="rv-checkout">체크아웃</label>
-        <input id="rv-checkout" name="check_out" type="date" required>
+          <!-- 2. 일정·인원 -->
+          <fieldset class="step">
+            <legend class="step__title">일정과 인원</legend>
+            <div class="card form">
+              <div class="field-row field-row--3">
+                <div class="field">
+                  <label for="rv-checkin">체크인</label>
+                  <input id="rv-checkin" name="check_in" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="rv-checkout">체크아웃</label>
+                  <input id="rv-checkout" name="check_out" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="rv-guests">인원</label>
+                  <input id="rv-guests" name="guests" type="number" min="1" value="1" required inputmode="numeric">
+                </div>
+              </div>
+              <p id="rv-nights" class="nights" aria-live="polite"></p>
+              <p id="rv-rules" class="rules"></p>
+            </div>
+          </fieldset>
 
-        <label for="rv-guests">인원</label>
-        <input id="rv-guests" name="guests" type="number" min="1" value="1" required>
+          <!-- 3. 예약자 정보 -->
+          <fieldset class="step">
+            <legend class="step__title">예약자 정보</legend>
+            <div class="card form">
+              <div class="field-row field-row--2">
+                <div class="field">
+                  <label for="rv-name">예약자 이름</label>
+                  <input id="rv-name" name="name" type="text" maxlength="30" required autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="rv-phone">연락처</label>
+                  <input id="rv-phone" name="phone" type="tel" maxlength="20" required inputmode="tel" autocomplete="tel" placeholder="010-1234-5678">
+                </div>
+              </div>
+              <div class="field">
+                <label for="rv-note">요청사항 <span class="opt">(선택)</span></label>
+                <textarea id="rv-note" name="note" rows="3" maxlength="300" placeholder="늦은 도착, 알레르기 등 미리 알려 주실 내용이 있으면 적어 주세요."></textarea>
+              </div>
+              <p class="hint">예약번호와 연락처로만 예약을 확인하고 취소할 수 있어요. 결제는 이 사이트에서 하지 않아요.</p>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">예약 접수</button>
+              </div>
+              <p id="rv-status" class="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </fieldset>
+        </form>
 
-        <!-- 3. 예약자 정보 -->
-        <label for="rv-name">예약자 이름</label>
-        <input id="rv-name" name="name" type="text" maxlength="30" required>
+        <!-- 4. 접수 완료: 예약번호가 여기에 표시된다 -->
+        <div id="rv-done" class="card ticket" hidden tabindex="-1"></div>
+      </section>
 
-        <label for="rv-phone">연락처</label>
-        <input id="rv-phone" name="phone" type="tel" maxlength="20" required>
-
-        <label for="rv-note">요청사항 (선택)</label>
-        <textarea id="rv-note" name="note" rows="3" maxlength="300"></textarea>
-
-        <button type="submit">예약 접수</button>
-        <p id="rv-status" role="status" aria-live="polite"></p>
-      </form>
-
-      <!-- 4. 접수 완료: 예약번호가 여기에 표시된다 -->
-      <div id="rv-done" hidden></div>
-    </section>
-
-    <section id="lookup" aria-labelledby="lookup-title">
-      <h2 id="lookup-title">예약 확인 · 취소</h2>
-      <form id="lookup-form" autocomplete="off">
-        <label for="lk-code">예약번호</label>
-        <input id="lk-code" name="code" type="text" maxlength="12" required>
-
-        <label for="lk-phone">연락처</label>
-        <input id="lk-phone" name="phone" type="tel" maxlength="20" required>
-
-        <button type="submit">조회</button>
-        <p id="lk-status" role="status" aria-live="polite"></p>
-      </form>
-      <div id="lk-result"><!-- 조회된 예약과 취소 버튼 --></div>
-    </section>
+      <section id="lookup" class="section" aria-labelledby="lookup-title">
+        <h2 id="lookup-title" class="section__title">예약 확인 · 취소</h2>
+        <p class="section__sub">예약할 때 받은 예약번호와 연락처를 입력해 주세요.</p>
+        <form id="lookup-form" class="card form" autocomplete="off">
+          <div class="field-row field-row--2">
+            <div class="field">
+              <label for="lk-code">예약번호</label>
+              <input id="lk-code" name="code" type="text" maxlength="14" required autocapitalize="characters" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="lk-phone">연락처</label>
+              <input id="lk-phone" name="phone" type="tel" maxlength="20" required inputmode="tel">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-ghost">조회</button>
+          </div>
+          <p id="lk-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="lk-result"><!-- 조회된 예약과 취소 버튼 --></div>
+      </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">© 호그와트 호텔</div>
+  </footer>
+
   <script src="js/common.js"></script>
   <script>
     (function () {
@@ -74,27 +140,37 @@
       var houseList = document.getElementById('house-list');
       var statusEl = document.getElementById('rv-status');
       var done = document.getElementById('rv-done');
+      var nightsEl = document.getElementById('rv-nights');
       var lookupForm = document.getElementById('lookup-form');
       var lkStatus = document.getElementById('lk-status');
       var lkResult = document.getElementById('lk-result');
       var checkin = form.elements.check_in, checkout = form.elements.check_out, guests = form.elements.guests;
+      var submitBtn = form.querySelector('button[type="submit"]');
       var lastLookup = null; // {code, phone} — 취소할 때 다시 보낸다
 
+      function setStatus(el, text, tone) {
+        el.textContent = text;
+        if (tone) el.setAttribute('data-tone', tone); else el.removeAttribute('data-tone');
+      }
+
       function selectedHouse() {
-        var name = form.elements.room.value;
+        var name = form.elements.room && form.elements.room.value;
         return meta && meta.houses.filter(function (x) { return x.name === name; })[0];
       }
 
       function renderHouses() {
         houseList.replaceChildren.apply(houseList, meta.houses.map(function (house, i) {
+          var accent = /^#[0-9a-f]{6}$/i.test(house.accent) ? house.accent : null;
           return h('label', { class: 'house' },
             h('input', { type: 'radio', name: 'room', value: house.name, required: true, checked: i === 0 }),
-            h('img', { src: house.image, alt: house.name + ' 기숙사', width: 240, loading: 'lazy' }),
-            h('span', {}, house.name + ' (최대 ' + house.max_guests + '명)')
-          );
+            h('div', { class: 'house__card', style: accent ? '--accent:' + accent : null },
+              h('img', { class: 'house__img', src: house.image, alt: house.name + ' 기숙사 객실', width: 800, height: 450, loading: 'lazy' }),
+              h('div', { class: 'house__body' },
+                h('h3', { class: 'house__name' }, house.name),
+                h('p', { class: 'house__motto' }, house.motto),
+                h('p', { class: 'house__desc' }, house.desc),
+                h('p', { class: 'house__meta' }, '최대 ' + house.max_guests + '명'))));
         }));
-        // 라디오 칸들은 reserve-form 밖에 있으므로 form 속성으로 이어 준다.
-        houseList.querySelectorAll('input').forEach(function (r) { r.setAttribute('form', 'reserve-form'); });
         houseList.addEventListener('change', syncGuests);
         syncGuests();
       }
@@ -106,33 +182,61 @@
         if (Number(guests.value) > house.max_guests) guests.value = house.max_guests;
       }
 
+      function nightsBetween(a, b) {
+        if (!a || !b) return 0;
+        return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+      }
+
+      function showNights() {
+        var n = nightsBetween(checkin.value, checkout.value);
+        nightsEl.textContent = n > 0 ? n + '박 ' + (n + 1) + '일' : '';
+      }
+
       function setupDates() {
         checkin.min = meta.today;
         checkout.min = HH.addDays(meta.today, meta.min_nights);
+        document.getElementById('rv-rules').textContent =
+          '체크인 ' + meta.check_in + ' · 체크아웃 ' + meta.check_out + ' · 한 번에 최대 ' + meta.max_nights + '박까지 예약할 수 있어요.';
         checkin.addEventListener('change', function () {
           if (!checkin.value) return;
           checkout.min = HH.addDays(checkin.value, meta.min_nights);
           checkout.max = HH.addDays(checkin.value, meta.max_nights);
           if (checkout.value && (checkout.value < checkout.min || checkout.value > checkout.max)) checkout.value = '';
+          showNights();
         });
+        checkout.addEventListener('change', showNights);
+      }
+
+      function badge(status) {
+        var cls = status === '확정' ? 'badge badge--confirmed' : status === '취소' ? 'badge badge--cancelled' : 'badge';
+        return h('span', { class: cls }, status);
       }
 
       function summary(r) {
-        return h('dl', {},
+        return h('dl', { class: 'summary' },
           h('dt', {}, '숙소'), h('dd', {}, r.room),
-          h('dt', {}, '기간'), h('dd', {}, r.check_in + ' ~ ' + r.check_out + ' (체크인 ' + meta.check_in + ', 체크아웃 ' + meta.check_out + ')'),
+          h('dt', {}, '기간'), h('dd', {}, r.check_in + ' ~ ' + r.check_out + '\n체크인 ' + meta.check_in + ' · 체크아웃 ' + meta.check_out),
           h('dt', {}, '인원'), h('dd', {}, r.guests + '명'),
           h('dt', {}, '예약자'), h('dd', {}, r.name + ' · ' + r.phone),
-          r.note ? [h('dt', {}, '요청사항'), h('dd', { style: 'white-space: pre-wrap' }, r.note)] : null,
-          h('dt', {}, '상태'), h('dd', {}, r.status)
-        );
+          r.note ? [h('dt', {}, '요청사항'), h('dd', {}, r.note)] : null,
+          h('dt', {}, '상태'), h('dd', {}, badge(r.status)));
+      }
+
+      function copyButton(code) {
+        var btn = h('button', { type: 'button', class: 'btn btn-ghost' }, '예약번호 복사');
+        btn.addEventListener('click', function () {
+          if (!navigator.clipboard) { btn.textContent = '직접 적어 두세요'; return; }
+          navigator.clipboard.writeText(code).then(
+            function () { btn.textContent = '복사했어요'; },
+            function () { btn.textContent = '직접 적어 두세요'; });
+        });
+        return btn;
       }
 
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var btn = form.querySelector('button[type="submit"]');
-        btn.disabled = true;
-        statusEl.textContent = '예약을 접수하는 중이에요…';
+        submitBtn.disabled = true;
+        setStatus(statusEl, '예약을 접수하는 중이에요…');
         api('api/reservations.php', {
           action: 'create',
           room: form.elements.room.value,
@@ -144,48 +248,53 @@
           note: form.elements.note.value
         }).then(function (d) {
           var r = d.reservation;
-          statusEl.textContent = '';
+          setStatus(statusEl, '');
           done.hidden = false;
           done.replaceChildren(
-            h('h3', {}, '예약이 접수되었어요'),
-            h('p', {}, '예약번호  ', h('strong', { id: 'rv-code' }, r.code)),
-            h('p', {}, '예약번호와 연락처가 있어야 예약을 확인하거나 취소할 수 있어요. 꼭 적어 두세요.'),
-            summary(r)
-          );
-          done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            h('h3', { class: 'ticket__title' }, '예약이 접수되었어요'),
+            h('p', { class: 'ticket__code-label' }, '예약번호'),
+            h('p', { class: 'ticket__code', id: 'rv-code' }, r.code),
+            h('p', { class: 'ticket__warn' }, '예약번호와 연락처가 있어야 예약을 확인하거나 취소할 수 있어요. 꼭 적어 두세요.'),
+            copyButton(r.code),
+            summary(r));
+          done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          done.focus({ preventScroll: true });
           form.reset();
+          nightsEl.textContent = '';
           syncGuests();
         }).catch(function (e) {
-          statusEl.textContent = e.message;
-        }).then(function () { btn.disabled = false; });
+          setStatus(statusEl, e.message, 'error');
+        }).then(function () { submitBtn.disabled = false; });
       });
 
       function showReservation(r) {
-        var parts = [h('h3', {}, '예약 ' + r.code), summary(r)];
+        var cardEl = h('div', { class: 'card result-card' },
+          h('div', { class: 'result-card__head' }, h('h3', {}, '예약 ' + r.code), badge(r.status)),
+          summary(r));
         if (r.cancellable) {
-          parts.push(h('button', { type: 'button', onclick: cancel }, '예약 취소'));
+          cardEl.appendChild(h('button', { type: 'button', class: 'btn btn-danger', onclick: cancel }, '예약 취소'));
         } else if (r.status !== '취소') {
-          parts.push(h('p', {}, '체크인일이 지난 예약은 취소할 수 없어요.'));
+          cardEl.appendChild(h('p', { class: 'hint', style: 'margin-top:14px' }, '체크인일이 지난 예약은 취소할 수 없어요.'));
         }
-        lkResult.replaceChildren.apply(lkResult, parts);
+        lkResult.replaceChildren(cardEl);
       }
 
       lookupForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
         lastLookup = { code: lookupForm.elements.code.value, phone: lookupForm.elements.phone.value };
-        lkStatus.textContent = '찾는 중이에요…';
+        setStatus(lkStatus, '찾는 중이에요…');
         lkResult.replaceChildren();
         api('api/reservations.php', { action: 'lookup', code: lastLookup.code, phone: lastLookup.phone })
-          .then(function (d) { lkStatus.textContent = ''; showReservation(d.reservation); })
-          .catch(function (e) { lkStatus.textContent = e.message; });
+          .then(function (d) { setStatus(lkStatus, ''); showReservation(d.reservation); })
+          .catch(function (e) { setStatus(lkStatus, e.message, 'error'); });
       });
 
       function cancel(ev) {
         if (!lastLookup || !window.confirm('이 예약을 취소할까요? 취소하면 되돌릴 수 없어요.')) return;
         ev.target.disabled = true;
         api('api/reservations.php', { action: 'cancel', code: lastLookup.code, phone: lastLookup.phone })
-          .then(function (d) { lkStatus.textContent = '예약을 취소했어요.'; showReservation(d.reservation); })
-          .catch(function (e) { lkStatus.textContent = e.message; ev.target.disabled = false; });
+          .then(function (d) { setStatus(lkStatus, '예약을 취소했어요.', 'ok'); showReservation(d.reservation); })
+          .catch(function (e) { setStatus(lkStatus, e.message, 'error'); ev.target.disabled = false; });
       }
 
       api('api/reservations.php').then(function (d) {
@@ -193,7 +302,9 @@
         renderHouses();
         setupDates();
       }).catch(function (e) {
-        statusEl.textContent = e.message;
+        houseList.replaceChildren(h('div', { class: 'state state--error', role: 'alert', style: 'grid-column: 1 / -1' },
+          h('span', { class: 'state__icon', 'aria-hidden': 'true' }, '⚠️'), h('p', {}, e.message)));
+        submitBtn.disabled = true;
       });
     })();
   </script>
