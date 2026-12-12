@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0f0d0b">
   <meta name="description" content="안개 낀 성으로 이어지는 돌다리 너머, 네 기숙사의 방이 기다리는 호그와트 호텔. 회원가입 없이 예약하고, 방명록에 남긴 글에는 안내원 도비가 답해 드려요.">
   <title>호그와트 호텔</title>
+  <script>document.documentElement.className += ' js';</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -21,6 +22,7 @@
         <span class="brand__ko">호그와트 호텔</span>
       </a>
       <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#houses" class="site-nav__local">기숙사</a>
         <a href="guestbook.html">방명록</a>
         <a href="reserve.html">숙소 예약</a>
       </nav>
@@ -28,63 +30,262 @@
   </header>
 
   <main id="main" class="home">
-    <div class="container home__grid">
-      <div class="home__copy">
-        <p class="eyebrow">Welcome to</p>
-        <h1>호그와트 호텔</h1>
-        <p class="home__lead">안개 낀 성으로 이어지는 돌다리를 건너면, 네 기숙사의 방이 기다리고 있어요. 궁금한 점은 안내원 도비에게 물어보세요.</p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="reserve.html">숙소 예약하기</a>
-          <a class="btn btn-ghost" href="guestbook.html">방명록 남기기</a>
-        </div>
-        <ul class="home__facts">
-          <li>회원가입도 결제도 필요 없어요.</li>
-          <li>예약번호와 연락처로 언제든 확인하고 취소할 수 있어요.</li>
-          <li>체크인 15:00 · 체크아웃 11:00</li>
-        </ul>
-      </div>
 
-      <!-- 같은 크기(3:4)의 겹판 다섯 장을 포개어 놓은 그림. 겹판마다 깊이(--depth)가 달라 마우스를 움직이면 살짝 어긋나 보인다. -->
-      <div class="stage" id="stage" role="img" aria-label="안개 낀 호그와트 성으로 이어지는 돌다리와 문기둥, 그 앞에서 등불과 안내 지도를 들고 손짓하는 안내원 도비">
-        <div class="stage__layer stage__layer--bg" style="--depth:5">
-          <img src="images/home-bg-800.webp" srcset="images/home-bg-800.webp 800w, images/home-bg-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" fetchpriority="high" decoding="async">
+    <!-- ===== 첫 화면: 겹판 그림 + 환영 인사 ===== -->
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="container container--wide home__grid">
+
+        <div class="home__copy">
+          <p class="pill"><span aria-hidden="true">✦</span> Official Wizarding Hospitality <span aria-hidden="true">✦</span></p>
+          <h1 id="home-title" class="home__title">
+            마법이 머무는 성,<br>
+            <em>호그와트 호텔</em>
+          </h1>
+          <p class="home__lead">안개 낀 성으로 이어지는 돌다리를 건너면, 네 기숙사의 방이 기다리고 있어요. 날개 달린 멧돼지 석상이 지키는 정문을 지나 오늘 밤 머물 곳을 골라 보세요.</p>
+
+          <div class="dobby-say">
+            <span class="dobby-say__face" role="img" aria-label="안내원 도비"></span>
+            <div>
+              <p class="dobby-say__who">안내원 도비 <span class="dobby-say__tag">환영 인사</span></p>
+              <p class="dobby-say__text">“호그와트 호텔에 오신 걸 환영해요! 도비가 방을 안내해 드릴게요. 궁금한 건 방명록에 남겨 주세요!”</p>
+            </div>
+          </div>
+
+          <div class="btn-row home__cta">
+            <a class="btn btn-primary" href="reserve.html">숙소 예약하기</a>
+            <a class="btn btn-ghost" href="guestbook.html">방명록 남기기</a>
+          </div>
+          <ul class="home__facts">
+            <li>회원가입도 결제도 필요 없어요.</li>
+            <li>예약번호와 연락처로 언제든 확인하고 취소할 수 있어요.</li>
+            <li>체크인 15:00 · 체크아웃 11:00</li>
+          </ul>
         </div>
-        <div class="stage__layer stage__layer--owls" style="--depth:8">
-          <img src="images/home-owls-800.webp" srcset="images/home-owls-800.webp 800w, images/home-owls-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
-        </div>
-        <div class="stage__layer stage__layer--gate" style="--depth:10">
-          <img src="images/home-gate-800.webp" srcset="images/home-gate-800.webp 800w, images/home-gate-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
-        </div>
-        <div class="stage__layer stage__layer--sign" style="--depth:14">
-          <img src="images/home-sign-800.webp" srcset="images/home-sign-800.webp 800w, images/home-sign-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
-        </div>
-        <div class="stage__layer stage__layer--dobby" style="--depth:18">
-          <img src="images/home-dobby-800.webp" srcset="images/home-dobby-800.webp 800w, images/home-dobby-1200.webp 1200w" sizes="(min-width: 900px) 520px, 90vw" width="1200" height="1600" alt="" decoding="async">
+
+        <div class="home__art">
+          <!-- 같은 크기(3:4)의 겹판 다섯 장을 포갠 그림. 모두 불러온 뒤에 한꺼번에 나타나고, 발밑 그림자·빛이 한 장면으로 묶어 준다. -->
+          <div class="stage" id="stage" data-mode="day" role="img" aria-label="안개 낀 호그와트 성으로 이어지는 돌다리와 문기둥, 그 앞에서 등불과 안내 지도를 들고 손짓하는 안내원 도비">
+            <div class="stage__layer stage__layer--bg" style="--depth:4">
+              <img src="images/home-bg-800.webp" srcset="images/home-bg-800.webp 800w, images/home-bg-1200.webp 1200w" sizes="(min-width: 900px) 540px, 90vw" width="1200" height="1600" alt="" fetchpriority="high" decoding="async">
+            </div>
+            <div class="stage__layer stage__layer--owls" style="--depth:12">
+              <img src="images/home-owls-800.webp" srcset="images/home-owls-800.webp 800w, images/home-owls-1200.webp 1200w" sizes="(min-width: 900px) 540px, 90vw" width="1200" height="1600" alt="" decoding="async">
+            </div>
+            <div class="stage__layer stage__layer--gate" style="--depth:6">
+              <img src="images/home-gate-800.webp" srcset="images/home-gate-800.webp 800w, images/home-gate-1200.webp 1200w" sizes="(min-width: 900px) 540px, 90vw" width="1200" height="1600" alt="" decoding="async">
+            </div>
+            <div class="stage__layer stage__layer--sign" style="--depth:8">
+              <img src="images/home-sign-800.webp" srcset="images/home-sign-800.webp 800w, images/home-sign-1200.webp 1200w" sizes="(min-width: 900px) 540px, 90vw" width="1200" height="1600" alt="" decoding="async">
+            </div>
+            <div class="stage__layer stage__layer--dobby" style="--depth:10">
+              <img src="images/home-dobby-800.webp" srcset="images/home-dobby-800.webp 800w, images/home-dobby-1200.webp 1200w" sizes="(min-width: 900px) 540px, 90vw" width="1200" height="1600" alt="" decoding="async">
+            </div>
+            <div class="stage__tint" aria-hidden="true"></div>
+            <div class="stage__glow" aria-hidden="true"></div>
+            <canvas class="stage__dust" id="dust" aria-hidden="true"></canvas>
+          </div>
+
+          <div class="ambient" role="group" aria-label="그림의 분위기">
+            <button type="button" class="ambient__btn" data-mode="day" aria-pressed="true">☀ 낮</button>
+            <button type="button" class="ambient__btn" data-mode="evening" aria-pressed="false">🔥 저녁</button>
+            <button type="button" class="ambient__btn" data-mode="midnight" aria-pressed="false">🌙 한밤</button>
+          </div>
+          <p class="ambient__hint">마우스를 움직이면 그림이 깊어 보여요.</p>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ===== 기숙사 객실 (서버에서 받아 온 정보로 채운다. 못 받으면 이 구역은 숨긴다) ===== -->
+    <section id="houses" class="home-houses" hidden aria-labelledby="houses-title">
+      <div class="container container--wide">
+        <p class="eyebrow">Four Houses</p>
+        <h2 id="houses-title" class="section__title">기숙사별 객실</h2>
+        <p class="section__sub">네 기숙사의 전통과 색깔을 담은 방이에요. 마음에 드는 곳을 골라 살펴보세요.</p>
+        <div class="house-tabs" id="house-tabs" role="tablist" aria-label="기숙사 고르기"></div>
+        <div class="suite" id="suite" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== 맺음 ===== -->
+    <section class="home-end" aria-labelledby="end-title">
+      <div class="container container--wide">
+        <div class="home-end__card">
+          <div>
+            <h2 id="end-title" class="home-end__title">궁금한 게 있으신가요?</h2>
+            <p class="home-end__text">방명록에 글을 남기면 안내원 도비가 직접 답장을 써 드려요. 예약은 회원가입 없이 바로 할 수 있어요.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="guestbook.html">도비에게 물어보기</a>
+            <a class="btn btn-ghost" href="reserve.html">숙소 예약하기</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">© 호그와트 호텔</div>
   </footer>
 
+  <script src="js/common.js"></script>
   <script>
-    // 마우스가 있는 기기에서만, 움직임 줄이기 설정이 아닐 때만 그림이 살짝 따라 움직인다.
     (function () {
+      var h = HH.h;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      /* ---------- 1. 겹판 그림 ---------- */
       var stage = document.getElementById('stage');
-      if (!stage || !window.matchMedia) return;
-      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      stage.addEventListener('pointermove', function (e) {
-        var r = stage.getBoundingClientRect();
-        stage.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-        stage.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      var imgs = Array.prototype.slice.call(stage.querySelectorAll('img'));
+
+      // 다섯 장이 다 준비된 뒤에 한꺼번에 보여 준다. (한 장씩 따로 나타나면 그림이 쪼개져 보인다.)
+      var pending = imgs.length, revealed = false;
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        stage.classList.add('is-ready');
+        startDust();
+      }
+      function oneDone() { if (--pending <= 0) reveal(); }
+      imgs.forEach(function (img) {
+        if (img.complete && img.naturalWidth) oneDone();
+        else { img.addEventListener('load', oneDone); img.addEventListener('error', oneDone); }
       });
-      stage.addEventListener('pointerleave', function () {
-        stage.style.setProperty('--px', 0);
-        stage.style.setProperty('--py', 0);
+      setTimeout(reveal, 5000); // 어느 한 장이 늦어도 5초 뒤에는 보여 준다.
+
+      // 마우스를 따라 겹판이 아주 조금씩 어긋나며 깊이감을 만든다.
+      var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      function tick() {
+        cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+        stage.style.setProperty('--px', cx.toFixed(3));
+        stage.style.setProperty('--py', cy.toFixed(3));
+        raf = (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) ? requestAnimationFrame(tick) : 0;
+      }
+      if (fine && !reduce) {
+        stage.addEventListener('pointermove', function (e) {
+          var r = stage.getBoundingClientRect();
+          tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+          if (!raf) raf = requestAnimationFrame(tick);
+        });
+        stage.addEventListener('pointerleave', function () { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+      }
+
+      // 낮 · 저녁 · 한밤
+      var ambientBtns = Array.prototype.slice.call(document.querySelectorAll('.ambient__btn'));
+      var dustAlpha = { day: 0.55, evening: 0.8, midnight: 1 };
+      ambientBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stage.setAttribute('data-mode', btn.getAttribute('data-mode'));
+          ambientBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        });
       });
+
+      /* ---------- 2. 반짝이는 마법 가루 ---------- */
+      var dustStarted = false;
+      function startDust() {
+        if (dustStarted || reduce) return;
+        dustStarted = true;
+        var cv = document.getElementById('dust');
+        var ctx = cv.getContext('2d');
+        var W = 0, H = 0, dpr = 1, dots = [], running = true, visible = true;
+
+        function size() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = stage.clientWidth; H = stage.clientHeight;
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function spawn(first) {
+          return {
+            x: Math.random() * W, y: first ? Math.random() * H : H + 8,
+            r: 0.6 + Math.random() * 1.7, vy: 0.12 + Math.random() * 0.34,
+            sway: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.28
+          };
+        }
+        size();
+        for (var i = 0; i < 34; i++) dots.push(spawn(true));
+        window.addEventListener('resize', size);
+        document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running && visible) loop(); });
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (running && visible) loop(); }).observe(stage);
+        }
+        var last = 0, looping = false;
+        function loop(t) {
+          if (looping && t === undefined) return;
+          looping = true;
+          requestAnimationFrame(function frame(now) {
+            if (!running || !visible) { looping = false; return; }
+            var dt = Math.min(48, now - (last || now)); last = now;
+            var a = dustAlpha[stage.getAttribute('data-mode')] || 0.55;
+            ctx.clearRect(0, 0, W, H);
+            for (var i = 0; i < dots.length; i++) {
+              var d = dots[i];
+              d.y -= d.vy * dt * 0.06 * 4; d.sway += d.sp * dt * 0.001; d.ph += dt * 0.002;
+              d.x += Math.sin(d.sway) * 0.18;
+              if (d.y < -8) dots[i] = d = spawn(false);
+              var tw = 0.45 + 0.55 * Math.sin(d.ph);
+              var g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 3.2);
+              g.addColorStop(0, 'rgba(255,226,150,' + (0.9 * a * tw).toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(255,200,90,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 3.2, 0, 6.2832); ctx.fill();
+            }
+            requestAnimationFrame(frame);
+          });
+        }
+        loop();
+      }
+
+      /* ---------- 3. 기숙사 객실 ---------- */
+      var section = document.getElementById('houses');
+      var tabsEl = document.getElementById('house-tabs');
+      var suiteEl = document.getElementById('suite');
+      var data = null, current = 0;
+
+      function renderSuite(i, animate) {
+        var hs = data.houses[i];
+        current = i;
+        Array.prototype.forEach.call(tabsEl.children, function (t, k) {
+          t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+          t.setAttribute('tabindex', k === i ? '0' : '-1');
+        });
+        suiteEl.setAttribute('aria-labelledby', 'tab-' + i);
+        suiteEl.style.setProperty('--accent', hs.accent);
+        suiteEl.className = 'suite' + (animate ? ' suite--enter' : '');
+        while (suiteEl.firstChild) suiteEl.removeChild(suiteEl.firstChild);
+        suiteEl.appendChild(h('div', { class: 'suite__photo' },
+          h('img', { src: hs.image_small, srcset: hs.image_small + ' 800w, ' + hs.image + ' 1600w', sizes: '(min-width: 900px) 58vw, 100vw',
+            width: 800, height: 450, alt: hs.name + ' 기숙사 객실', decoding: 'async' })));
+        suiteEl.appendChild(h('div', { class: 'suite__body' },
+          h('span', { class: 'suite__badge' }, hs.name),
+          h('h3', { class: 'suite__motto' }, hs.motto),
+          h('p', { class: 'suite__desc' }, hs.desc),
+          h('p', { class: 'suite__meta' }, '최대 ' + hs.max_guests + '명 · 체크인 ' + data.check_in + ' · 체크아웃 ' + data.check_out),
+          h('a', { class: 'btn btn-primary', href: 'reserve.html' }, hs.name + ' 객실 예약하기')));
+      }
+
+      HH.api('api/reservations.php').then(function (res) {
+        if (!res.houses || !res.houses.length) return;
+        data = res;
+        res.houses.forEach(function (hs, i) {
+          tabsEl.appendChild(h('button', {
+            type: 'button', role: 'tab', id: 'tab-' + i, class: 'house-tab', style: '--accent:' + hs.accent,
+            'aria-selected': 'false', tabindex: '-1',
+            onclick: function () { renderSuite(i, true); },
+            onkeydown: function (e) {
+              var n = res.houses.length, to = null;
+              if (e.key === 'ArrowRight') to = (current + 1) % n;
+              else if (e.key === 'ArrowLeft') to = (current + n - 1) % n;
+              else if (e.key === 'Home') to = 0;
+              else if (e.key === 'End') to = n - 1;
+              if (to === null) return;
+              e.preventDefault(); renderSuite(to, true); tabsEl.children[to].focus();
+            }
+          }, hs.name));
+        });
+        renderSuite(0, false);
+        section.hidden = false;
+      }).catch(function () { /* 못 받으면 이 구역은 숨긴 채로 둔다. */ });
     })();
   </script>
 </body>
